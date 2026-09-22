@@ -1,0 +1,17 @@
+using Godot;
+using System;
+
+public partial class Skill : Resource
+{
+	[Export]
+	public string SkillName = "";
+	
+	[Export]
+	public int StaminaCost;
+	
+	[Export]
+	public int Damage;
+	
+	[Export]
+	public int StressDamage;
+}
