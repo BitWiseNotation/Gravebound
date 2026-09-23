@@ -5,15 +5,27 @@ using System.Collections.Generic;
 public partial class Character : Node
 {
 	public int Health = 100;
-	
-	public void TakeDamage(int amount){
+	public int Corruption = 0;
+	public event Action<int> OnDamageTaken;
+	public event Action OnDeath;
+	public event Action<StatusEffect> OnStatusApplied;
+
+	public void TakeDamage(int amount)
+	{
 		Health -= amount;
+		OnDamageTaken?.Invoke(amount);
+
+		if (IsDead())
+		{
+			OnDeath?.Invoke();
+		}
 	}
-	
+
 	public List<StatusEffect> ActiveEffects = new List<StatusEffect>();
-	
-	public bool IsDead(){
-		if(Health<=0)
+
+	public bool IsDead()
+	{
+		if (Health <= 0)
 		{
 			return true;
 		}
@@ -22,18 +34,17 @@ public partial class Character : Node
 			return false;
 		}
 	}
-	
+
 	public void ApplyStatus(StatusEffect effect)
 	{
 		ActiveEffects.Add(effect);
+		OnStatusApplied?.Invoke(effect);
 	}
-	
-	
+
 	public override void _Ready()
 	{
 	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
 	}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://qt2w1fghg5sb"]
+
+[ext_resource type="Script" uid="uid://bhjvrwrvnpa2t" path="res://scripts/resources/Weapon.cs" id="1_3siu5"]
+
+[resource]
+script = ExtResource("1_3siu5")
+WeaponName = "Katana"
+Type = 1
+WeaponBaseDamage = 30
+AccuracyModifier = 0.9
+CritChance = 0.15
+WeaponRange = 1
+WeaponLevel = 1
+Description = "Swift and deadly, but demands precision."
+metadata/_custom_type_script = "uid://bhjvrwrvnpa2t"

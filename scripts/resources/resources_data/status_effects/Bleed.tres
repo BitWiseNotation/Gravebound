@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StatusEffect" format=3 uid="uid://byhos6wsg57o8"]
+
+[ext_resource type="Script" uid="uid://d0ge8w37h7x4t" path="res://scripts/resources/StatusEffect.cs" id="1_4bgyn"]
+
+[resource]
+script = ExtResource("1_4bgyn")
+EffectName = "Bleed"
+Duration = 2
+metadata/_custom_type_script = "uid://d0ge8w37h7x4t"

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bhvlo6cd2ef3h"]
+
+[ext_resource type="Script" uid="uid://dsct163gj57cc" path="res://scripts/resources/Skill.cs" id="1_cu32q"]
+
+[resource]
+script = ExtResource("1_cu32q")
+SkillName = "Second Wind"
+StaminaCost = 20
+metadata/_custom_type_script = "uid://dsct163gj57cc"

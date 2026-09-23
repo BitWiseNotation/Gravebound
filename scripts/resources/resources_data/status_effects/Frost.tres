@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatusEffect" format=3 uid="uid://bb42t3wh4uoxi"]
+
+[ext_resource type="Script" uid="uid://d0ge8w37h7x4t" path="res://scripts/resources/StatusEffect.cs" id="1_eehx2"]
+
+[resource]
+script = ExtResource("1_eehx2")
+EffectName = "Frost"
+Duration = 2
+DamangeMultiplier = 2.0
+metadata/_custom_type_script = "uid://d0ge8w37h7x4t"
