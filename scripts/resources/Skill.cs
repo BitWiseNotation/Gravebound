@@ -14,4 +14,7 @@ public partial class Skill : Resource
 	
 	[Export]
 	public int StressDamage;
+	
+	[Export]
+	public StatusEffect AppliedEffect;
 }

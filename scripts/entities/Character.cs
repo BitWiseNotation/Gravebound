@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 public partial class Character : Node
 {
@@ -8,6 +9,8 @@ public partial class Character : Node
 	public void TakeDamage(int amount){
 		Health -= amount;
 	}
+	
+	public List<StatusEffect> ActiveEffects = new List<StatusEffect>();
 	
 	public bool IsDead(){
 		if(Health<=0)
@@ -18,6 +21,11 @@ public partial class Character : Node
 		{
 			return false;
 		}
+	}
+	
+	public void ApplyStatus(StatusEffect effect)
+	{
+		ActiveEffects.Add(effect);
 	}
 	
 	
