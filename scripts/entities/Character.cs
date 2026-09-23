@@ -2,13 +2,16 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public partial class Character : Node
+public class Character
 {
 	public int Health = 100;
 	public int Corruption = 0;
+
 	public event Action<int> OnDamageTaken;
 	public event Action OnDeath;
 	public event Action<StatusEffect> OnStatusApplied;
+
+	public List<StatusEffect> ActiveEffects = new List<StatusEffect>();
 
 	public void TakeDamage(int amount)
 	{
@@ -20,8 +23,6 @@ public partial class Character : Node
 			OnDeath?.Invoke();
 		}
 	}
-
-	public List<StatusEffect> ActiveEffects = new List<StatusEffect>();
 
 	public bool IsDead()
 	{
@@ -39,13 +40,5 @@ public partial class Character : Node
 	{
 		ActiveEffects.Add(effect);
 		OnStatusApplied?.Invoke(effect);
-	}
-
-	public override void _Ready()
-	{
-	}
-
-	public override void _Process(double delta)
-	{
 	}
 }
