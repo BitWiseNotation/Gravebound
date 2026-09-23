@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b5du0g3hpyiv1"]
+
+[ext_resource type="Script" uid="uid://da0dbm0roeduq" path="res://scripts/TestHarness.cs" id="1_gner4"]
+
+[node name="Node" type="Node" unique_id=40353774]
+script = ExtResource("1_gner4")
