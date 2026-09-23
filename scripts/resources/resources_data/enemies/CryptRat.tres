@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://c8ytdlrkc4owg"]
+
+[ext_resource type="Resource" uid="uid://ch582baaecb6p" path="res://scripts/resources/resources_data/enemy_skills/Bite.tres" id="1_dnkco"]
+[ext_resource type="Script" uid="uid://blrg8ddql26y2" path="res://scripts/resources/EnemyData.cs" id="1_ywjeb"]
+
+[resource]
+script = ExtResource("1_ywjeb")
+EnemyName = "Crypt Rat"
+Health = 80
+BaseDamage = 5
+AvailableSkills = Array[Object]([ExtResource("1_dnkco")])
+metadata/_custom_type_script = "uid://blrg8ddql26y2"

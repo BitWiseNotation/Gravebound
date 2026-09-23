@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://dk5env84ivcri"]
+
+[ext_resource type="Script" uid="uid://bhjvrwrvnpa2t" path="res://scripts/resources/Weapon.cs" id="1_44cw5"]
+
+[resource]
+script = ExtResource("1_44cw5")
+WeaponName = "Bow"
+Type = 2
+WeaponBaseDamage = 15
+WeaponRange = 3
+WeaponLevel = 1
+Description = "Strike from a distance before they close in."
+metadata/_custom_type_script = "uid://bhjvrwrvnpa2t"

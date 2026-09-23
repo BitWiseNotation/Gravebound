@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://ch582baaecb6p"]
+
+[ext_resource type="Script" uid="uid://dsct163gj57cc" path="res://scripts/resources/Skill.cs" id="1_8tooj"]
+
+[resource]
+script = ExtResource("1_8tooj")
+SkillName = "Bite"
+Damage = 8
+metadata/_custom_type_script = "uid://dsct163gj57cc"

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://cqd8167ibhiy4"]
+
+[ext_resource type="Script" uid="uid://dsct163gj57cc" path="res://scripts/resources/Skill.cs" id="1_2duc7"]
+
+[resource]
+script = ExtResource("1_2duc7")
+SkillName = "Backstab"
+StaminaCost = 10
+Damage = 20
+StressDamage = 3
+metadata/_custom_type_script = "uid://dsct163gj57cc"

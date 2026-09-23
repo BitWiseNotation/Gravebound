@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://de41k6fdf6f8x"]
+
+[ext_resource type="Script" uid="uid://dsct163gj57cc" path="res://scripts/resources/Skill.cs" id="1_asnc6"]
+
+[resource]
+script = ExtResource("1_asnc6")
+SkillName = "Iiado Strike"
+StaminaCost = 20
+Damage = 35
+StressDamage = 8
+metadata/_custom_type_script = "uid://dsct163gj57cc"

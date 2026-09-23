@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatusEffect" format=3 uid="uid://75f4meycfw73"]
+
+[ext_resource type="Script" uid="uid://d0ge8w37h7x4t" path="res://scripts/resources/StatusEffect.cs" id="1_pqo1f"]
+
+[resource]
+script = ExtResource("1_pqo1f")
+EffectName = "Fire"
+Duration = 2
+DamangePerRound = 8
+metadata/_custom_type_script = "uid://d0ge8w37h7x4t"

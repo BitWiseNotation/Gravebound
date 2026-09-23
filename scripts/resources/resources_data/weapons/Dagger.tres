@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://dbpyhscp7ipy"]
+
+[ext_resource type="Script" uid="uid://bhjvrwrvnpa2t" path="res://scripts/resources/Weapon.cs" id="1_8a8bb"]
+
+[resource]
+script = ExtResource("1_8a8bb")
+WeaponName = "Dagger"
+Type = 3
+WeaponBaseDamage = 12
+AccuracyModifier = 1.1
+CritChance = 0.1
+WeaponRange = 1
+WeaponLevel = 1
+Description = "Quick strikes that find the gaps in armor."
+metadata/_custom_type_script = "uid://bhjvrwrvnpa2t"
