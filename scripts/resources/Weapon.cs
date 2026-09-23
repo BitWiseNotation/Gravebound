@@ -25,6 +25,7 @@ public enum DamageType
 	Frost
 }
 
+[GlobalClass]
 public partial class Weapon : Resource
 {
 	[Export]
