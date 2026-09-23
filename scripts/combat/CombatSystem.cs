@@ -1,9 +1,16 @@
 using Godot;
 using System;
 
-public partial class CombatSystem : Node
+public class CombatSystem
 {
+	public static CombatSystem Instance { get; private set; }
+
 	public event Action<Character, Skill, Character> OnSkillUsed;
+
+	public static void Load()
+	{
+		Instance = new CombatSystem();
+	}
 
 	public void UseSkill(Character attacker, Skill skill, Character target)
 	{
@@ -15,12 +22,4 @@ public partial class CombatSystem : Node
 			target.ApplyStatus(skill.AppliedEffect);
 		}
 	}
-
-	public override void _Ready()
-	{
-	}
-
-	public override void _Process(double delta)
-	{
-	}
-}	
+}
