@@ -20,7 +20,12 @@ public partial class TestHarness : Node
 		for (int i = 0; i < 4; i++)
 		{
 			Character current = turnManager.GetCurrentCharacter();
-			GD.Print("Turn " + i + ": Health = " + current.Health);
+			Character other = (current == player) ? enemy : player;
+
+			GD.Print("Turn " + i + ": " + (current == player ? "Player" : "Enemy") + " attacks!");
+			CombatSystem.Instance.UseSkill(current, testSkill, other);
+
+			GD.Print("  Player Health: " + player.Health + " | Enemy Health: " + enemy.Health);
 
 			turnManager.AdvanceTurn();
 		}
