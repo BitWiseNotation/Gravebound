@@ -15,4 +15,11 @@ public partial class EnemyData : Resource
 	
 	[Export]
 	public Skill[] AvailableSkills;
+	
+	public Character CreateCharacter()
+	{
+		Character character = new Character();
+		character.Health = Health;
+		return character;
+	}
 }
