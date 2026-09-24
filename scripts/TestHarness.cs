@@ -7,11 +7,14 @@ public partial class TestHarness : Node
 	{
 		CombatSystem.Load();
 
-		Character attacker = new Character();
+		EnemyData cryptRatData = GD.Load<EnemyData>("res://scripts/resources/resources_data/enemies/CryptRat.tres");
+		Character attacker = cryptRatData.CreateCharacter();
+
 		Character target = new Character();
 
 		Skill testSkill = GD.Load<Skill>("res://scripts/resources/resources_data/skills/TestStrike.tres");
 
+		GD.Print("Attacker: " + cryptRatData.EnemyName + ", Health: " + attacker.Health);
 		GD.Print("Target Health before: " + target.Health);
 
 		CombatSystem.Instance.UseSkill(attacker, testSkill, target);
