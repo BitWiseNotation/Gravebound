@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://bkdys3k17kdm6"]
+
+[ext_resource type="Script" uid="uid://ddcbksp8mx104" path="res://CombatUI.cs" id="1_h3ybn"]
+
+[node name="Control" type="Control" unique_id=155798872]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_h3ybn")
+
+[node name="Label" type="Label" parent="." unique_id=445146944]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 160.0
+offset_bottom = 43.0
+text = "Player Health: 100"
+
+[node name="Label2" type="Label" parent="." unique_id=1591203291]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 60.0
+offset_right = 155.0
+offset_bottom = 83.0
+text = "Enemy Health: 80"
+
+[node name="Button" type="Button" parent="." unique_id=1640339774]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 100.0
+offset_right = 78.0
+offset_bottom = 131.0
+text = "Attack"

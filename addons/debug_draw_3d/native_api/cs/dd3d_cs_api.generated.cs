@@ -22,149 +22,149 @@ using real_t = float;
 
 internal static class InternalDD3DApiLoaderUtils_
 {
-    const bool is_debug_enabled =
+	const bool is_debug_enabled =
 #if DEBUG
-    true;
+	true;
 #else
-    false;
+	false;
 #endif
-    public static readonly bool IsCallEnabled = is_debug_enabled || OS.HasFeature("forced_dd3d");
+	public static readonly bool IsCallEnabled = is_debug_enabled || OS.HasFeature("forced_dd3d");
 
-    static readonly string log_prefix = "[DD3D C#] ";
-    static readonly string get_funcs_is_double_name = "_get_native_functions_is_double";
-    static readonly string get_funcs_hash_name = "_get_native_functions_hash";
-    static readonly string get_classes_name = "_get_native_classes";
-    static readonly string get_funcs_name = "_get_native_functions";
+	static readonly string log_prefix = "[DD3D C#] ";
+	static readonly string get_funcs_is_double_name = "_get_native_functions_is_double";
+	static readonly string get_funcs_hash_name = "_get_native_functions_hash";
+	static readonly string get_classes_name = "_get_native_classes";
+	static readonly string get_funcs_name = "_get_native_functions";
 
-    public enum LoadingResult
-    {
-        None,
-        Success,
-        Failure
-    };
+	public enum LoadingResult
+	{
+		None,
+		Success,
+		Failure
+	};
 
-    static GodotObject dd3d_c = null;
-    static bool failed_to_load = false;
-    static System.Collections.Generic.Dictionary<Type, int> dd3d_class_sizes = new();
+	static GodotObject dd3d_c = null;
+	static bool failed_to_load = false;
+	static System.Collections.Generic.Dictionary<Type, int> dd3d_class_sizes = new();
 
-    static GodotObject get_dd3d()
-    {
-        if (failed_to_load)
-            return null;
+	static GodotObject get_dd3d()
+	{
+		if (failed_to_load)
+			return null;
 
-        if (dd3d_c != null)
-            return dd3d_c;
+		if (dd3d_c != null)
+			return dd3d_c;
 
-        if (Engine.HasSingleton("DebugDrawManager"))
-        {
-            GodotObject dd3d = Engine.GetSingleton("DebugDrawManager");
+		if (Engine.HasSingleton("DebugDrawManager"))
+		{
+			GodotObject dd3d = Engine.GetSingleton("DebugDrawManager");
 
-            if (!dd3d.HasMethod(get_funcs_is_double_name))
-            {
-                GD.PrintErr(log_prefix, get_funcs_is_double_name, " not found!");
-                failed_to_load = true;
-                return null;
-            }
+			if (!dd3d.HasMethod(get_funcs_is_double_name))
+			{
+				GD.PrintErr(log_prefix, get_funcs_is_double_name, " not found!");
+				failed_to_load = true;
+				return null;
+			}
 
-            bool is_double = OS.HasFeature("double");
+			bool is_double = OS.HasFeature("double");
 
-            if (dd3d.Call(get_funcs_is_double_name).AsBool() != is_double)
-            {
-                GD.PrintErr(log_prefix, "The precision of Vectors and Matrices of DD3D and the current library do not match!");
-                failed_to_load = true;
-                return null;
-            }
+			if (dd3d.Call(get_funcs_is_double_name).AsBool() != is_double)
+			{
+				GD.PrintErr(log_prefix, "The precision of Vectors and Matrices of DD3D and the current library do not match!");
+				failed_to_load = true;
+				return null;
+			}
 
-            foreach (string name in new string[] { get_funcs_hash_name, get_classes_name, get_funcs_name })
-            {
-                if (!dd3d.HasMethod(name))
-                {
-                    GD.PrintErr(log_prefix, name, " not found!");
-                    failed_to_load = true;
-                    return null;
-                }
-            }
+			foreach (string name in new string[] { get_funcs_hash_name, get_classes_name, get_funcs_name })
+			{
+				if (!dd3d.HasMethod(name))
+				{
+					GD.PrintErr(log_prefix, name, " not found!");
+					failed_to_load = true;
+					return null;
+				}
+			}
 
-            dd3d_c = dd3d;
-            return dd3d_c;
-        }
-        else
-        {
-            GD.PrintErr(log_prefix, "DebugDrawManager not found! Most likely, DebugDraw3D was not loaded correctly.");
-            failed_to_load = true;
-        }
+			dd3d_c = dd3d;
+			return dd3d_c;
+		}
+		else
+		{
+			GD.PrintErr(log_prefix, "DebugDrawManager not found! Most likely, DebugDraw3D was not loaded correctly.");
+			failed_to_load = true;
+		}
 
-        return null;
-    }
+		return null;
+	}
 
-    static bool _load_function<dlgt_T>(string name, ref dlgt_T func)
-    {
-        GodotObject dd3d = get_dd3d();
-        if (dd3d != null)
-        {
-            Godot.Collections.Dictionary api = dd3d.Call(get_funcs_name).AsGodotDictionary();
-            if (api.ContainsKey(name))
-            {
-                Godot.Collections.Dictionary func_dict = api[name].AsGodotDictionary();
+	static bool _load_function<dlgt_T>(string name, ref dlgt_T func)
+	{
+		GodotObject dd3d = get_dd3d();
+		if (dd3d != null)
+		{
+			Godot.Collections.Dictionary api = dd3d.Call(get_funcs_name).AsGodotDictionary();
+			if (api.ContainsKey(name))
+			{
+				Godot.Collections.Dictionary func_dict = api[name].AsGodotDictionary();
 
-                // TODO: signature check?
+				// TODO: signature check?
 
-                func = Marshal.GetDelegateForFunctionPointer<dlgt_T>((nint)func_dict["ptr"].AsInt64());
-                return true;
-            }
-            else
-            {
-                GD.PrintErr(log_prefix, "!!! FUNCTION NOT FOUND !!! function name: ", name);
-                return false;
-            }
-        }
-        return false;
-    }
+				func = Marshal.GetDelegateForFunctionPointer<dlgt_T>((nint)func_dict["ptr"].AsInt64());
+				return true;
+			}
+			else
+			{
+				GD.PrintErr(log_prefix, "!!! FUNCTION NOT FOUND !!! function name: ", name);
+				return false;
+			}
+		}
+		return false;
+	}
 
-    static int _get_class_size(Type cls)
-    {
-        GodotObject dd3d = get_dd3d();
-        if (dd3d != null)
-        {
-            Godot.Collections.Dictionary api = dd3d.Call(get_classes_name).AsGodotDictionary();
-            if (api.ContainsKey(cls.Name))
-            {
-                Godot.Collections.Dictionary cls_dict = api[cls.Name].AsGodotDictionary();
+	static int _get_class_size(Type cls)
+	{
+		GodotObject dd3d = get_dd3d();
+		if (dd3d != null)
+		{
+			Godot.Collections.Dictionary api = dd3d.Call(get_classes_name).AsGodotDictionary();
+			if (api.ContainsKey(cls.Name))
+			{
+				Godot.Collections.Dictionary cls_dict = api[cls.Name].AsGodotDictionary();
 
-                var size = cls_dict["size"].AsInt32();
-                dd3d_class_sizes[cls] = size;
-                return size;
-            }
-            else
-            {
-                GD.PrintErr(log_prefix, "!!! CLASS NOT FOUND !!! class name: ", cls.Name);
-                return -1; // crash
-            }
-        }
-        return -1; // crash
-    }
+				var size = cls_dict["size"].AsInt32();
+				dd3d_class_sizes[cls] = size;
+				return size;
+			}
+			else
+			{
+				GD.PrintErr(log_prefix, "!!! CLASS NOT FOUND !!! class name: ", cls.Name);
+				return -1; // crash
+			}
+		}
+		return -1; // crash
+	}
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool LoadFunction<dlgt_T>(string name, ref dlgt_T func, ref DD3DFuncLoadingResult result)
-    {
-        if (result == DD3DFuncLoadingResult.None)
-            result = _load_function(name, ref func) ? DD3DFuncLoadingResult.Success : DD3DFuncLoadingResult.Failure;
-        if (result == DD3DFuncLoadingResult.Failure)
-            return false;
-        return true;
-    }
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	public static bool LoadFunction<dlgt_T>(string name, ref dlgt_T func, ref DD3DFuncLoadingResult result)
+	{
+		if (result == DD3DFuncLoadingResult.None)
+			result = _load_function(name, ref func) ? DD3DFuncLoadingResult.Success : DD3DFuncLoadingResult.Failure;
+		if (result == DD3DFuncLoadingResult.Failure)
+			return false;
+		return true;
+	}
 
-    public static int GetDD3DClassSize(Type cls)
-    {
-        if (dd3d_class_sizes.TryGetValue(cls, out int val))
-            return val;
-        else
-            return _get_class_size(cls);
-    }
+	public static int GetDD3DClassSize(Type cls)
+	{
+		if (dd3d_class_sizes.TryGetValue(cls, out int val))
+			return val;
+		else
+			return _get_class_size(cls);
+	}
 
-    public static readonly Color _default_arg_0 = new Color(0.96f, 0.96f, 0.96f, 1.0f);
-    public static readonly Color _default_arg_1 = new Color(0, 0, 0, 0);
-    public static readonly Vector3 _default_arg_2 = new Vector3(real_t.PositiveInfinity, real_t.PositiveInfinity, real_t.PositiveInfinity);
+	public static readonly Color _default_arg_0 = new Color(0.96f, 0.96f, 0.96f, 1.0f);
+	public static readonly Color _default_arg_1 = new Color(0, 0, 0, 0);
+	public static readonly Vector3 _default_arg_2 = new Vector3(real_t.PositiveInfinity, real_t.PositiveInfinity, real_t.PositiveInfinity);
 }
 
 // Start of the generated API
@@ -178,331 +178,331 @@ internal static class InternalDD3DApiLoaderUtils_
 /// </summary>
 internal class DebugDraw2DConfig : IDisposable
 {
-    public enum BlockPosition : uint
-    {
-        LeftTop = 0,
-        RightTop = 1,
-        LeftBottom = 2,
-        RightBottom = 3,
-    }
+	public enum BlockPosition : uint
+	{
+		LeftTop = 0,
+		RightTop = 1,
+		LeftBottom = 2,
+		RightBottom = 3,
+	}
 
-    IntPtr inst_ptr;
+	IntPtr inst_ptr;
 
-    public DebugDraw2DConfig(IntPtr inst_ptr)
-    {
-        this.inst_ptr = inst_ptr;
-    }
+	public DebugDraw2DConfig(IntPtr inst_ptr)
+	{
+		this.inst_ptr = inst_ptr;
+	}
 
-    public DebugDraw2DConfig(bool instantiate = true)
-    {
-        this.inst_ptr = instantiate ? Create() : CreateNullptr();
-    }
+	public DebugDraw2DConfig(bool instantiate = true)
+	{
+		this.inst_ptr = instantiate ? Create() : CreateNullptr();
+	}
 
-    ~DebugDraw2DConfig() => Dispose();
+	~DebugDraw2DConfig() => Dispose();
 
-    public static explicit operator IntPtr(DebugDraw2DConfig o) { return o.inst_ptr; }
+	public static explicit operator IntPtr(DebugDraw2DConfig o) { return o.inst_ptr; }
 
-    public void Dispose()
-    {
-        if (inst_ptr != IntPtr.Zero)
-        {
-            Destroy(inst_ptr);
-            inst_ptr = IntPtr.Zero;
-        }
-    }
+	public void Dispose()
+	{
+		if (inst_ptr != IntPtr.Zero)
+		{
+			Destroy(inst_ptr);
+			inst_ptr = IntPtr.Zero;
+		}
+	}
 
-    /// <summary>
-    /// Position of the text block
-    /// </summary>
-    public DebugDraw2DConfig.BlockPosition TextBlockPosition { get => GetTextBlockPosition(); set => SetTextBlockPosition(value); }
+	/// <summary>
+	/// Position of the text block
+	/// </summary>
+	public DebugDraw2DConfig.BlockPosition TextBlockPosition { get => GetTextBlockPosition(); set => SetTextBlockPosition(value); }
 
-    /// <summary>
-    /// Offset from the corner selected in 'set_text_block_position'
-    /// </summary>
-    public Vector2I TextBlockOffset { get => GetTextBlockOffset(); set => SetTextBlockOffset(value); }
+	/// <summary>
+	/// Offset from the corner selected in 'set_text_block_position'
+	/// </summary>
+	public Vector2I TextBlockOffset { get => GetTextBlockOffset(); set => SetTextBlockOffset(value); }
 
-    /// <summary>
-    /// Text padding for each line
-    /// </summary>
-    public Vector2I TextPadding { get => GetTextPadding(); set => SetTextPadding(value); }
+	/// <summary>
+	/// Text padding for each line
+	/// </summary>
+	public Vector2I TextPadding { get => GetTextPadding(); set => SetTextPadding(value); }
 
-    /// <summary>
-    /// How long the text remains visible after creation.
-    /// </summary>
-    public real_t TextDefaultDuration { get => GetTextDefaultDuration(); set => SetTextDefaultDuration(value); }
+	/// <summary>
+	/// How long the text remains visible after creation.
+	/// </summary>
+	public real_t TextDefaultDuration { get => GetTextDefaultDuration(); set => SetTextDefaultDuration(value); }
 
-    /// <summary>
-    /// Default text size
-    /// </summary>
-    public int TextDefaultSize { get => GetTextDefaultSize(); set => SetTextDefaultSize(value); }
+	/// <summary>
+	/// Default text size
+	/// </summary>
+	public int TextDefaultSize { get => GetTextDefaultSize(); set => SetTextDefaultSize(value); }
 
-    /// <summary>
-    /// Default color of the text
-    /// </summary>
-    public Color TextForegroundColor { get => GetTextForegroundColor(); set => SetTextForegroundColor(value); }
+	/// <summary>
+	/// Default color of the text
+	/// </summary>
+	public Color TextForegroundColor { get => GetTextForegroundColor(); set => SetTextForegroundColor(value); }
 
-    /// <summary>
-    /// Background color of the text
-    /// </summary>
-    public Color TextBackgroundColor { get => GetTextBackgroundColor(); set => SetTextBackgroundColor(value); }
+	/// <summary>
+	/// Background color of the text
+	/// </summary>
+	public Color TextBackgroundColor { get => GetTextBackgroundColor(); set => SetTextBackgroundColor(value); }
 
-    /// <summary>
-    /// Custom text Font
-    /// </summary>
-    public Font TextCustomFont { get => GetTextCustomFont(); set => SetTextCustomFont(value); }
+	/// <summary>
+	/// Custom text Font
+	/// </summary>
+	public Font TextCustomFont { get => GetTextCustomFont(); set => SetTextCustomFont(value); }
 
 
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_block_position(IntPtr inst_ptr, uint /*DebugDraw2DConfig::BlockPosition*/ _position);
-    static dlgt_DebugDraw2DConfig_set_text_block_position func_DebugDraw2DConfig_set_text_block_position; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_block_position;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate uint /*DebugDraw2DConfig::BlockPosition*/ dlgt_DebugDraw2DConfig_get_text_block_position(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DConfig_get_text_block_position func_DebugDraw2DConfig_get_text_block_position; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_block_position;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_block_offset(IntPtr inst_ptr, Vector2I _offset);
-    static dlgt_DebugDraw2DConfig_set_text_block_offset func_DebugDraw2DConfig_set_text_block_offset; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_block_offset;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate Vector2I dlgt_DebugDraw2DConfig_get_text_block_offset(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DConfig_get_text_block_offset func_DebugDraw2DConfig_get_text_block_offset; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_block_offset;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_padding(IntPtr inst_ptr, Vector2I _padding);
-    static dlgt_DebugDraw2DConfig_set_text_padding func_DebugDraw2DConfig_set_text_padding; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_padding;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate Vector2I dlgt_DebugDraw2DConfig_get_text_padding(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DConfig_get_text_padding func_DebugDraw2DConfig_get_text_padding; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_padding;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_default_duration(IntPtr inst_ptr, real_t _duration);
-    static dlgt_DebugDraw2DConfig_set_text_default_duration func_DebugDraw2DConfig_set_text_default_duration; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_default_duration;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate real_t dlgt_DebugDraw2DConfig_get_text_default_duration(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DConfig_get_text_default_duration func_DebugDraw2DConfig_get_text_default_duration; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_default_duration;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_default_size(IntPtr inst_ptr, int _size);
-    static dlgt_DebugDraw2DConfig_set_text_default_size func_DebugDraw2DConfig_set_text_default_size; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_default_size;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int dlgt_DebugDraw2DConfig_get_text_default_size(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DConfig_get_text_default_size func_DebugDraw2DConfig_get_text_default_size; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_default_size;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_foreground_color(IntPtr inst_ptr, Color _new_color);
-    static dlgt_DebugDraw2DConfig_set_text_foreground_color func_DebugDraw2DConfig_set_text_foreground_color; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_foreground_color;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate Color dlgt_DebugDraw2DConfig_get_text_foreground_color(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DConfig_get_text_foreground_color func_DebugDraw2DConfig_get_text_foreground_color; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_foreground_color;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_background_color(IntPtr inst_ptr, Color _new_color);
-    static dlgt_DebugDraw2DConfig_set_text_background_color func_DebugDraw2DConfig_set_text_background_color; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_background_color;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate Color dlgt_DebugDraw2DConfig_get_text_background_color(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DConfig_get_text_background_color func_DebugDraw2DConfig_get_text_background_color; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_background_color;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_custom_font(IntPtr inst_ptr, ulong _custom_font);
-    static dlgt_DebugDraw2DConfig_set_text_custom_font func_DebugDraw2DConfig_set_text_custom_font; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_custom_font;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate ulong dlgt_DebugDraw2DConfig_get_text_custom_font(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DConfig_get_text_custom_font func_DebugDraw2DConfig_get_text_custom_font; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_custom_font;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2DConfig_create();
-    static dlgt_DebugDraw2DConfig_create func_DebugDraw2DConfig_create; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_create;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2DConfig_create_nullptr();
-    static dlgt_DebugDraw2DConfig_create_nullptr func_DebugDraw2DConfig_create_nullptr; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_create_nullptr;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_destroy(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DConfig_destroy func_DebugDraw2DConfig_destroy; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_destroy;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_block_position(IntPtr inst_ptr, uint /*DebugDraw2DConfig::BlockPosition*/ _position);
+	static dlgt_DebugDraw2DConfig_set_text_block_position func_DebugDraw2DConfig_set_text_block_position; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_block_position;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate uint /*DebugDraw2DConfig::BlockPosition*/ dlgt_DebugDraw2DConfig_get_text_block_position(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DConfig_get_text_block_position func_DebugDraw2DConfig_get_text_block_position; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_block_position;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_block_offset(IntPtr inst_ptr, Vector2I _offset);
+	static dlgt_DebugDraw2DConfig_set_text_block_offset func_DebugDraw2DConfig_set_text_block_offset; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_block_offset;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate Vector2I dlgt_DebugDraw2DConfig_get_text_block_offset(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DConfig_get_text_block_offset func_DebugDraw2DConfig_get_text_block_offset; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_block_offset;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_padding(IntPtr inst_ptr, Vector2I _padding);
+	static dlgt_DebugDraw2DConfig_set_text_padding func_DebugDraw2DConfig_set_text_padding; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_padding;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate Vector2I dlgt_DebugDraw2DConfig_get_text_padding(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DConfig_get_text_padding func_DebugDraw2DConfig_get_text_padding; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_padding;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_default_duration(IntPtr inst_ptr, real_t _duration);
+	static dlgt_DebugDraw2DConfig_set_text_default_duration func_DebugDraw2DConfig_set_text_default_duration; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_default_duration;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate real_t dlgt_DebugDraw2DConfig_get_text_default_duration(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DConfig_get_text_default_duration func_DebugDraw2DConfig_get_text_default_duration; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_default_duration;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_default_size(IntPtr inst_ptr, int _size);
+	static dlgt_DebugDraw2DConfig_set_text_default_size func_DebugDraw2DConfig_set_text_default_size; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_default_size;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int dlgt_DebugDraw2DConfig_get_text_default_size(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DConfig_get_text_default_size func_DebugDraw2DConfig_get_text_default_size; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_default_size;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_foreground_color(IntPtr inst_ptr, Color _new_color);
+	static dlgt_DebugDraw2DConfig_set_text_foreground_color func_DebugDraw2DConfig_set_text_foreground_color; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_foreground_color;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate Color dlgt_DebugDraw2DConfig_get_text_foreground_color(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DConfig_get_text_foreground_color func_DebugDraw2DConfig_get_text_foreground_color; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_foreground_color;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_background_color(IntPtr inst_ptr, Color _new_color);
+	static dlgt_DebugDraw2DConfig_set_text_background_color func_DebugDraw2DConfig_set_text_background_color; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_background_color;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate Color dlgt_DebugDraw2DConfig_get_text_background_color(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DConfig_get_text_background_color func_DebugDraw2DConfig_get_text_background_color; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_background_color;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_set_text_custom_font(IntPtr inst_ptr, ulong _custom_font);
+	static dlgt_DebugDraw2DConfig_set_text_custom_font func_DebugDraw2DConfig_set_text_custom_font; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_set_text_custom_font;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate ulong dlgt_DebugDraw2DConfig_get_text_custom_font(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DConfig_get_text_custom_font func_DebugDraw2DConfig_get_text_custom_font; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_get_text_custom_font;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2DConfig_create();
+	static dlgt_DebugDraw2DConfig_create func_DebugDraw2DConfig_create; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_create;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2DConfig_create_nullptr();
+	static dlgt_DebugDraw2DConfig_create_nullptr func_DebugDraw2DConfig_create_nullptr; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_create_nullptr;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DConfig_destroy(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DConfig_destroy func_DebugDraw2DConfig_destroy; static DD3DFuncLoadingResult func_load_result_DebugDraw2DConfig_destroy;
 
-    /// <summary>
-    /// Position of the text block
-    /// </summary>
-    public void SetTextBlockPosition(DebugDraw2DConfig.BlockPosition _position)
-    {
+	/// <summary>
+	/// Position of the text block
+	/// </summary>
+	public void SetTextBlockPosition(DebugDraw2DConfig.BlockPosition _position)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_block_position", ref func_DebugDraw2DConfig_set_text_block_position, ref func_load_result_DebugDraw2DConfig_set_text_block_position))
-                return;
-            func_DebugDraw2DConfig_set_text_block_position(inst_ptr, (uint)(_position));
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_block_position", ref func_DebugDraw2DConfig_set_text_block_position, ref func_load_result_DebugDraw2DConfig_set_text_block_position))
+				return;
+			func_DebugDraw2DConfig_set_text_block_position(inst_ptr, (uint)(_position));
 #endif
-        }
-    }
+		}
+	}
 
-    public DebugDraw2DConfig.BlockPosition GetTextBlockPosition()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_block_position", ref func_DebugDraw2DConfig_get_text_block_position, ref func_load_result_DebugDraw2DConfig_get_text_block_position))
-            return default;
-        return (DebugDraw2DConfig.BlockPosition)func_DebugDraw2DConfig_get_text_block_position(inst_ptr);
-    }
+	public DebugDraw2DConfig.BlockPosition GetTextBlockPosition()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_block_position", ref func_DebugDraw2DConfig_get_text_block_position, ref func_load_result_DebugDraw2DConfig_get_text_block_position))
+			return default;
+		return (DebugDraw2DConfig.BlockPosition)func_DebugDraw2DConfig_get_text_block_position(inst_ptr);
+	}
 
-    /// <summary>
-    /// Offset from the corner selected in 'set_text_block_position'
-    /// </summary>
-    public void SetTextBlockOffset(Vector2I _offset)
-    {
+	/// <summary>
+	/// Offset from the corner selected in 'set_text_block_position'
+	/// </summary>
+	public void SetTextBlockOffset(Vector2I _offset)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_block_offset", ref func_DebugDraw2DConfig_set_text_block_offset, ref func_load_result_DebugDraw2DConfig_set_text_block_offset))
-                return;
-            func_DebugDraw2DConfig_set_text_block_offset(inst_ptr, _offset);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_block_offset", ref func_DebugDraw2DConfig_set_text_block_offset, ref func_load_result_DebugDraw2DConfig_set_text_block_offset))
+				return;
+			func_DebugDraw2DConfig_set_text_block_offset(inst_ptr, _offset);
 #endif
-        }
-    }
+		}
+	}
 
-    public Vector2I GetTextBlockOffset()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_block_offset", ref func_DebugDraw2DConfig_get_text_block_offset, ref func_load_result_DebugDraw2DConfig_get_text_block_offset))
-            return default;
-        return func_DebugDraw2DConfig_get_text_block_offset(inst_ptr);
-    }
+	public Vector2I GetTextBlockOffset()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_block_offset", ref func_DebugDraw2DConfig_get_text_block_offset, ref func_load_result_DebugDraw2DConfig_get_text_block_offset))
+			return default;
+		return func_DebugDraw2DConfig_get_text_block_offset(inst_ptr);
+	}
 
-    /// <summary>
-    /// Text padding for each line
-    /// </summary>
-    public void SetTextPadding(Vector2I _padding)
-    {
+	/// <summary>
+	/// Text padding for each line
+	/// </summary>
+	public void SetTextPadding(Vector2I _padding)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_padding", ref func_DebugDraw2DConfig_set_text_padding, ref func_load_result_DebugDraw2DConfig_set_text_padding))
-                return;
-            func_DebugDraw2DConfig_set_text_padding(inst_ptr, _padding);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_padding", ref func_DebugDraw2DConfig_set_text_padding, ref func_load_result_DebugDraw2DConfig_set_text_padding))
+				return;
+			func_DebugDraw2DConfig_set_text_padding(inst_ptr, _padding);
 #endif
-        }
-    }
+		}
+	}
 
-    public Vector2I GetTextPadding()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_padding", ref func_DebugDraw2DConfig_get_text_padding, ref func_load_result_DebugDraw2DConfig_get_text_padding))
-            return default;
-        return func_DebugDraw2DConfig_get_text_padding(inst_ptr);
-    }
+	public Vector2I GetTextPadding()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_padding", ref func_DebugDraw2DConfig_get_text_padding, ref func_load_result_DebugDraw2DConfig_get_text_padding))
+			return default;
+		return func_DebugDraw2DConfig_get_text_padding(inst_ptr);
+	}
 
-    /// <summary>
-    /// How long the text remains visible after creation.
-    /// </summary>
-    public void SetTextDefaultDuration(real_t _duration)
-    {
+	/// <summary>
+	/// How long the text remains visible after creation.
+	/// </summary>
+	public void SetTextDefaultDuration(real_t _duration)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_default_duration", ref func_DebugDraw2DConfig_set_text_default_duration, ref func_load_result_DebugDraw2DConfig_set_text_default_duration))
-                return;
-            func_DebugDraw2DConfig_set_text_default_duration(inst_ptr, _duration);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_default_duration", ref func_DebugDraw2DConfig_set_text_default_duration, ref func_load_result_DebugDraw2DConfig_set_text_default_duration))
+				return;
+			func_DebugDraw2DConfig_set_text_default_duration(inst_ptr, _duration);
 #endif
-        }
-    }
+		}
+	}
 
-    public real_t GetTextDefaultDuration()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_default_duration", ref func_DebugDraw2DConfig_get_text_default_duration, ref func_load_result_DebugDraw2DConfig_get_text_default_duration))
-            return default;
-        return func_DebugDraw2DConfig_get_text_default_duration(inst_ptr);
-    }
+	public real_t GetTextDefaultDuration()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_default_duration", ref func_DebugDraw2DConfig_get_text_default_duration, ref func_load_result_DebugDraw2DConfig_get_text_default_duration))
+			return default;
+		return func_DebugDraw2DConfig_get_text_default_duration(inst_ptr);
+	}
 
-    /// <summary>
-    /// Default text size
-    /// </summary>
-    public void SetTextDefaultSize(int _size)
-    {
+	/// <summary>
+	/// Default text size
+	/// </summary>
+	public void SetTextDefaultSize(int _size)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_default_size", ref func_DebugDraw2DConfig_set_text_default_size, ref func_load_result_DebugDraw2DConfig_set_text_default_size))
-                return;
-            func_DebugDraw2DConfig_set_text_default_size(inst_ptr, _size);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_default_size", ref func_DebugDraw2DConfig_set_text_default_size, ref func_load_result_DebugDraw2DConfig_set_text_default_size))
+				return;
+			func_DebugDraw2DConfig_set_text_default_size(inst_ptr, _size);
 #endif
-        }
-    }
+		}
+	}
 
-    public int GetTextDefaultSize()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_default_size", ref func_DebugDraw2DConfig_get_text_default_size, ref func_load_result_DebugDraw2DConfig_get_text_default_size))
-            return default;
-        return func_DebugDraw2DConfig_get_text_default_size(inst_ptr);
-    }
+	public int GetTextDefaultSize()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_default_size", ref func_DebugDraw2DConfig_get_text_default_size, ref func_load_result_DebugDraw2DConfig_get_text_default_size))
+			return default;
+		return func_DebugDraw2DConfig_get_text_default_size(inst_ptr);
+	}
 
-    /// <summary>
-    /// Default color of the text
-    /// </summary>
-    public void SetTextForegroundColor(Color _new_color)
-    {
+	/// <summary>
+	/// Default color of the text
+	/// </summary>
+	public void SetTextForegroundColor(Color _new_color)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_foreground_color", ref func_DebugDraw2DConfig_set_text_foreground_color, ref func_load_result_DebugDraw2DConfig_set_text_foreground_color))
-                return;
-            func_DebugDraw2DConfig_set_text_foreground_color(inst_ptr, _new_color);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_foreground_color", ref func_DebugDraw2DConfig_set_text_foreground_color, ref func_load_result_DebugDraw2DConfig_set_text_foreground_color))
+				return;
+			func_DebugDraw2DConfig_set_text_foreground_color(inst_ptr, _new_color);
 #endif
-        }
-    }
+		}
+	}
 
-    public Color GetTextForegroundColor()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_foreground_color", ref func_DebugDraw2DConfig_get_text_foreground_color, ref func_load_result_DebugDraw2DConfig_get_text_foreground_color))
-            return default;
-        return func_DebugDraw2DConfig_get_text_foreground_color(inst_ptr);
-    }
+	public Color GetTextForegroundColor()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_foreground_color", ref func_DebugDraw2DConfig_get_text_foreground_color, ref func_load_result_DebugDraw2DConfig_get_text_foreground_color))
+			return default;
+		return func_DebugDraw2DConfig_get_text_foreground_color(inst_ptr);
+	}
 
-    /// <summary>
-    /// Background color of the text
-    /// </summary>
-    public void SetTextBackgroundColor(Color _new_color)
-    {
+	/// <summary>
+	/// Background color of the text
+	/// </summary>
+	public void SetTextBackgroundColor(Color _new_color)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_background_color", ref func_DebugDraw2DConfig_set_text_background_color, ref func_load_result_DebugDraw2DConfig_set_text_background_color))
-                return;
-            func_DebugDraw2DConfig_set_text_background_color(inst_ptr, _new_color);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_background_color", ref func_DebugDraw2DConfig_set_text_background_color, ref func_load_result_DebugDraw2DConfig_set_text_background_color))
+				return;
+			func_DebugDraw2DConfig_set_text_background_color(inst_ptr, _new_color);
 #endif
-        }
-    }
+		}
+	}
 
-    public Color GetTextBackgroundColor()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_background_color", ref func_DebugDraw2DConfig_get_text_background_color, ref func_load_result_DebugDraw2DConfig_get_text_background_color))
-            return default;
-        return func_DebugDraw2DConfig_get_text_background_color(inst_ptr);
-    }
+	public Color GetTextBackgroundColor()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_background_color", ref func_DebugDraw2DConfig_get_text_background_color, ref func_load_result_DebugDraw2DConfig_get_text_background_color))
+			return default;
+		return func_DebugDraw2DConfig_get_text_background_color(inst_ptr);
+	}
 
-    /// <summary>
-    /// Custom text Font
-    /// </summary>
-    public void SetTextCustomFont(Font _custom_font)
-    {
+	/// <summary>
+	/// Custom text Font
+	/// </summary>
+	public void SetTextCustomFont(Font _custom_font)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_custom_font", ref func_DebugDraw2DConfig_set_text_custom_font, ref func_load_result_DebugDraw2DConfig_set_text_custom_font))
-                return;
-            func_DebugDraw2DConfig_set_text_custom_font(inst_ptr, _custom_font != null ? _custom_font.GetInstanceId() : 0);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_set_text_custom_font", ref func_DebugDraw2DConfig_set_text_custom_font, ref func_load_result_DebugDraw2DConfig_set_text_custom_font))
+				return;
+			func_DebugDraw2DConfig_set_text_custom_font(inst_ptr, _custom_font != null ? _custom_font.GetInstanceId() : 0);
 #endif
-        }
-    }
+		}
+	}
 
-    public Font GetTextCustomFont()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_custom_font", ref func_DebugDraw2DConfig_get_text_custom_font, ref func_load_result_DebugDraw2DConfig_get_text_custom_font))
-            return default;
-        return (Font)GodotObject.InstanceFromId(func_DebugDraw2DConfig_get_text_custom_font(inst_ptr));
-    }
+	public Font GetTextCustomFont()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_get_text_custom_font", ref func_DebugDraw2DConfig_get_text_custom_font, ref func_load_result_DebugDraw2DConfig_get_text_custom_font))
+			return default;
+		return (Font)GodotObject.InstanceFromId(func_DebugDraw2DConfig_get_text_custom_font(inst_ptr));
+	}
 
-    private static IntPtr Create()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_create", ref func_DebugDraw2DConfig_create, ref func_load_result_DebugDraw2DConfig_create))
-            return IntPtr.Zero;
-        return func_DebugDraw2DConfig_create();
-    }
+	private static IntPtr Create()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_create", ref func_DebugDraw2DConfig_create, ref func_load_result_DebugDraw2DConfig_create))
+			return IntPtr.Zero;
+		return func_DebugDraw2DConfig_create();
+	}
 
-    private static IntPtr CreateNullptr()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_create_nullptr", ref func_DebugDraw2DConfig_create_nullptr, ref func_load_result_DebugDraw2DConfig_create_nullptr))
-            return IntPtr.Zero;
-        return func_DebugDraw2DConfig_create_nullptr();
-    }
+	private static IntPtr CreateNullptr()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_create_nullptr", ref func_DebugDraw2DConfig_create_nullptr, ref func_load_result_DebugDraw2DConfig_create_nullptr))
+			return IntPtr.Zero;
+		return func_DebugDraw2DConfig_create_nullptr();
+	}
 
-    private static void Destroy(IntPtr inst_ptr)
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_destroy", ref func_DebugDraw2DConfig_destroy, ref func_load_result_DebugDraw2DConfig_destroy))
-            return;
-        func_DebugDraw2DConfig_destroy(inst_ptr);
-    }
+	private static void Destroy(IntPtr inst_ptr)
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DConfig_destroy", ref func_DebugDraw2DConfig_destroy, ref func_load_result_DebugDraw2DConfig_destroy))
+			return;
+		func_DebugDraw2DConfig_destroy(inst_ptr);
+	}
 
 }; // class DebugDraw2DConfig
 
@@ -515,237 +515,237 @@ internal class DebugDraw2DConfig : IDisposable
 /// </summary>
 internal static class DebugDraw2D
 {
-    /// <summary>
-    /// Set whether debug drawing works or not.
-    /// </summary>
-    public static bool DebugEnabled { get => IsDebugEnabled(); set => SetDebugEnabled(value); }
+	/// <summary>
+	/// Set whether debug drawing works or not.
+	/// </summary>
+	public static bool DebugEnabled { get => IsDebugEnabled(); set => SetDebugEnabled(value); }
 
-    /// <summary>
-    /// Set the configuration global for everything in DebugDraw2D.
-    /// </summary>
-    public static DebugDraw2DConfig Config { get => GetConfig(); set => SetConfig(value); }
+	/// <summary>
+	/// Set the configuration global for everything in DebugDraw2D.
+	/// </summary>
+	public static DebugDraw2DConfig Config { get => GetConfig(); set => SetConfig(value); }
 
-    /// <summary>
-    /// Set a custom Control to be used as the canvas for drawing the graphic.
-    ///
-    /// You can use any Control, even one that is in a different window.
-    /// </summary>
-    public static Control CustomCanvas { get => GetCustomCanvas(); set => SetCustomCanvas(value); }
+	/// <summary>
+	/// Set a custom Control to be used as the canvas for drawing the graphic.
+	///
+	/// You can use any Control, even one that is in a different window.
+	/// </summary>
+	public static Control CustomCanvas { get => GetCustomCanvas(); set => SetCustomCanvas(value); }
 
 
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_set_debug_enabled(bool _state);
-    static dlgt_DebugDraw2D_set_debug_enabled func_DebugDraw2D_set_debug_enabled; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_set_debug_enabled;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate bool dlgt_DebugDraw2D_is_debug_enabled();
-    static dlgt_DebugDraw2D_is_debug_enabled func_DebugDraw2D_is_debug_enabled; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_is_debug_enabled;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_set_config(IntPtr _cfg);
-    static dlgt_DebugDraw2D_set_config func_DebugDraw2D_set_config; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_set_config;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2D_get_config();
-    static dlgt_DebugDraw2D_get_config func_DebugDraw2D_get_config; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_get_config;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_set_custom_canvas(ulong /*godot::Control*/ _canvas);
-    static dlgt_DebugDraw2D_set_custom_canvas func_DebugDraw2D_set_custom_canvas; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_set_custom_canvas;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate ulong dlgt_DebugDraw2D_get_custom_canvas();
-    static dlgt_DebugDraw2D_get_custom_canvas func_DebugDraw2D_get_custom_canvas; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_get_custom_canvas;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2D_get_render_stats();
-    static dlgt_DebugDraw2D_get_render_stats func_DebugDraw2D_get_render_stats; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_get_render_stats;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_clear_all();
-    static dlgt_DebugDraw2D_clear_all func_DebugDraw2D_clear_all; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_clear_all;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_begin_text_group_c([MarshalAs(UnmanagedType.LPUTF8Str)] string /*godot::String*/ group_title_string, int group_priority, Color group_color, bool show_title, int title_size, int text_size);
-    static dlgt_DebugDraw2D_begin_text_group_c func_DebugDraw2D_begin_text_group_c; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_begin_text_group_c;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_end_text_group();
-    static dlgt_DebugDraw2D_end_text_group func_DebugDraw2D_end_text_group; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_end_text_group;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_set_text_c([MarshalAs(UnmanagedType.LPUTF8Str)] string /*godot::String*/ key_string, [MarshalAs(UnmanagedType.LPUTF8Str)] string /*godot::String*/ value_string, int priority, Color color_of_value, real_t duration);
-    static dlgt_DebugDraw2D_set_text_c func_DebugDraw2D_set_text_c; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_set_text_c;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_clear_texts();
-    static dlgt_DebugDraw2D_clear_texts func_DebugDraw2D_clear_texts; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_clear_texts;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_set_debug_enabled(bool _state);
+	static dlgt_DebugDraw2D_set_debug_enabled func_DebugDraw2D_set_debug_enabled; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_set_debug_enabled;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate bool dlgt_DebugDraw2D_is_debug_enabled();
+	static dlgt_DebugDraw2D_is_debug_enabled func_DebugDraw2D_is_debug_enabled; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_is_debug_enabled;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_set_config(IntPtr _cfg);
+	static dlgt_DebugDraw2D_set_config func_DebugDraw2D_set_config; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_set_config;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2D_get_config();
+	static dlgt_DebugDraw2D_get_config func_DebugDraw2D_get_config; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_get_config;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_set_custom_canvas(ulong /*godot::Control*/ _canvas);
+	static dlgt_DebugDraw2D_set_custom_canvas func_DebugDraw2D_set_custom_canvas; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_set_custom_canvas;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate ulong dlgt_DebugDraw2D_get_custom_canvas();
+	static dlgt_DebugDraw2D_get_custom_canvas func_DebugDraw2D_get_custom_canvas; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_get_custom_canvas;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2D_get_render_stats();
+	static dlgt_DebugDraw2D_get_render_stats func_DebugDraw2D_get_render_stats; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_get_render_stats;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_clear_all();
+	static dlgt_DebugDraw2D_clear_all func_DebugDraw2D_clear_all; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_clear_all;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_begin_text_group_c([MarshalAs(UnmanagedType.LPUTF8Str)] string /*godot::String*/ group_title_string, int group_priority, Color group_color, bool show_title, int title_size, int text_size);
+	static dlgt_DebugDraw2D_begin_text_group_c func_DebugDraw2D_begin_text_group_c; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_begin_text_group_c;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_end_text_group();
+	static dlgt_DebugDraw2D_end_text_group func_DebugDraw2D_end_text_group; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_end_text_group;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_set_text_c([MarshalAs(UnmanagedType.LPUTF8Str)] string /*godot::String*/ key_string, [MarshalAs(UnmanagedType.LPUTF8Str)] string /*godot::String*/ value_string, int priority, Color color_of_value, real_t duration);
+	static dlgt_DebugDraw2D_set_text_c func_DebugDraw2D_set_text_c; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_set_text_c;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2D_clear_texts();
+	static dlgt_DebugDraw2D_clear_texts func_DebugDraw2D_clear_texts; static DD3DFuncLoadingResult func_load_result_DebugDraw2D_clear_texts;
 
-    /// <summary>
-    /// Set whether debug drawing works or not.
-    /// </summary>
-    public static void SetDebugEnabled(bool _state)
-    {
+	/// <summary>
+	/// Set whether debug drawing works or not.
+	/// </summary>
+	public static void SetDebugEnabled(bool _state)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_set_debug_enabled", ref func_DebugDraw2D_set_debug_enabled, ref func_load_result_DebugDraw2D_set_debug_enabled))
-                return;
-            func_DebugDraw2D_set_debug_enabled(_state);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_set_debug_enabled", ref func_DebugDraw2D_set_debug_enabled, ref func_load_result_DebugDraw2D_set_debug_enabled))
+				return;
+			func_DebugDraw2D_set_debug_enabled(_state);
 #endif
-        }
-    }
+		}
+	}
 
-    public static bool IsDebugEnabled()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_is_debug_enabled", ref func_DebugDraw2D_is_debug_enabled, ref func_load_result_DebugDraw2D_is_debug_enabled))
-            return default;
-        return func_DebugDraw2D_is_debug_enabled();
-    }
+	public static bool IsDebugEnabled()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_is_debug_enabled", ref func_DebugDraw2D_is_debug_enabled, ref func_load_result_DebugDraw2D_is_debug_enabled))
+			return default;
+		return func_DebugDraw2D_is_debug_enabled();
+	}
 
-    /// <summary>
-    /// Set the configuration global for everything in DebugDraw2D.
-    /// </summary>
-    public static void SetConfig(DebugDraw2DConfig _cfg)
-    {
+	/// <summary>
+	/// Set the configuration global for everything in DebugDraw2D.
+	/// </summary>
+	public static void SetConfig(DebugDraw2DConfig _cfg)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_set_config", ref func_DebugDraw2D_set_config, ref func_load_result_DebugDraw2D_set_config))
-                return;
-            func_DebugDraw2D_set_config((IntPtr)_cfg);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_set_config", ref func_DebugDraw2D_set_config, ref func_load_result_DebugDraw2D_set_config))
+				return;
+			func_DebugDraw2D_set_config((IntPtr)_cfg);
 #endif
-        }
-    }
+		}
+	}
 
-    /// <summary>
-    /// Get the DebugDraw2DConfig.
-    /// </summary>
-    public static DebugDraw2DConfig GetConfig()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_get_config", ref func_DebugDraw2D_get_config, ref func_load_result_DebugDraw2D_get_config))
-            return null;
-        return new DebugDraw2DConfig(func_DebugDraw2D_get_config());
-    }
+	/// <summary>
+	/// Get the DebugDraw2DConfig.
+	/// </summary>
+	public static DebugDraw2DConfig GetConfig()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_get_config", ref func_DebugDraw2D_get_config, ref func_load_result_DebugDraw2D_get_config))
+			return null;
+		return new DebugDraw2DConfig(func_DebugDraw2D_get_config());
+	}
 
-    /// <summary>
-    /// Set a custom Control to be used as the canvas for drawing the graphic.
-    ///
-    /// You can use any Control, even one that is in a different window.
-    /// </summary>
-    public static void SetCustomCanvas(Control _canvas)
-    {
+	/// <summary>
+	/// Set a custom Control to be used as the canvas for drawing the graphic.
+	///
+	/// You can use any Control, even one that is in a different window.
+	/// </summary>
+	public static void SetCustomCanvas(Control _canvas)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_set_custom_canvas", ref func_DebugDraw2D_set_custom_canvas, ref func_load_result_DebugDraw2D_set_custom_canvas))
-                return;
-            func_DebugDraw2D_set_custom_canvas(_canvas != null ? _canvas.GetInstanceId() : 0);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_set_custom_canvas", ref func_DebugDraw2D_set_custom_canvas, ref func_load_result_DebugDraw2D_set_custom_canvas))
+				return;
+			func_DebugDraw2D_set_custom_canvas(_canvas != null ? _canvas.GetInstanceId() : 0);
 #endif
-        }
-    }
+		}
+	}
 
-    public static Control GetCustomCanvas()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_get_custom_canvas", ref func_DebugDraw2D_get_custom_canvas, ref func_load_result_DebugDraw2D_get_custom_canvas))
-            return default;
-        return (Control)GodotObject.InstanceFromId(func_DebugDraw2D_get_custom_canvas());
-    }
+	public static Control GetCustomCanvas()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_get_custom_canvas", ref func_DebugDraw2D_get_custom_canvas, ref func_load_result_DebugDraw2D_get_custom_canvas))
+			return default;
+		return (Control)GodotObject.InstanceFromId(func_DebugDraw2D_get_custom_canvas());
+	}
 
-    /// <summary>
-    /// Returns the DebugDraw2DStats instance with the current statistics.
-    ///
-    /// Some data can be delayed by 1 frame.
-    /// </summary>
-    public static DebugDraw2DStats GetRenderStats()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_get_render_stats", ref func_DebugDraw2D_get_render_stats, ref func_load_result_DebugDraw2D_get_render_stats))
-            return null;
-        return new DebugDraw2DStats(func_DebugDraw2D_get_render_stats());
-    }
+	/// <summary>
+	/// Returns the DebugDraw2DStats instance with the current statistics.
+	///
+	/// Some data can be delayed by 1 frame.
+	/// </summary>
+	public static DebugDraw2DStats GetRenderStats()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_get_render_stats", ref func_DebugDraw2D_get_render_stats, ref func_load_result_DebugDraw2D_get_render_stats))
+			return null;
+		return new DebugDraw2DStats(func_DebugDraw2D_get_render_stats());
+	}
 
-    /// <summary>
-    /// Clear all 2D objects
-    /// </summary>
-    public static void ClearAll()
-    {
+	/// <summary>
+	/// Clear all 2D objects
+	/// </summary>
+	public static void ClearAll()
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_clear_all", ref func_DebugDraw2D_clear_all, ref func_load_result_DebugDraw2D_clear_all))
-                return;
-            func_DebugDraw2D_clear_all();
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_clear_all", ref func_DebugDraw2D_clear_all, ref func_load_result_DebugDraw2D_clear_all))
+				return;
+			func_DebugDraw2D_clear_all();
 #endif
-        }
-    }
+		}
+	}
 
-    /// <summary>
-    /// Begin a text group to which all of the following text from DebugDraw2D.set_text will be added
-    ///
-    /// </summary>
-    /// <param name="group_title">Group title and ID</param>
-    /// <param name="group_priority">Group priority based on which groups will be sorted from top to bottom.</param>
-    /// <param name="group_color">Main color of the group</param>
-    /// <param name="show_title">Whether to show the title</param>
-    /// <param name="title_size">Title font size</param>
-    /// <param name="text_size">Text font size</param>
-    public static void BeginTextGroup(string group_title, int group_priority = 0, Color? group_color = null, bool show_title = true, int title_size = -1, int text_size = -1)
-    {
+	/// <summary>
+	/// Begin a text group to which all of the following text from DebugDraw2D.set_text will be added
+	///
+	/// </summary>
+	/// <param name="group_title">Group title and ID</param>
+	/// <param name="group_priority">Group priority based on which groups will be sorted from top to bottom.</param>
+	/// <param name="group_color">Main color of the group</param>
+	/// <param name="show_title">Whether to show the title</param>
+	/// <param name="title_size">Title font size</param>
+	/// <param name="text_size">Text font size</param>
+	public static void BeginTextGroup(string group_title, int group_priority = 0, Color? group_color = null, bool show_title = true, int title_size = -1, int text_size = -1)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_begin_text_group_c", ref func_DebugDraw2D_begin_text_group_c, ref func_load_result_DebugDraw2D_begin_text_group_c))
-                return;
-            func_DebugDraw2D_begin_text_group_c(group_title, group_priority, group_color ?? InternalDD3DApiLoaderUtils_._default_arg_0, show_title, title_size, text_size);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_begin_text_group_c", ref func_DebugDraw2D_begin_text_group_c, ref func_load_result_DebugDraw2D_begin_text_group_c))
+				return;
+			func_DebugDraw2D_begin_text_group_c(group_title, group_priority, group_color ?? InternalDD3DApiLoaderUtils_._default_arg_0, show_title, title_size, text_size);
 #endif
-        }
-    }
+		}
+	}
 
-    /// <summary>
-    /// Ends the text group. Should be called after DebugDraw2D.begin_text_group.
-    ///
-    /// If you need to create multiple groups, just call DebugDraw2D.begin_text_group again and this function at the end.
-    /// </summary>
-    public static void EndTextGroup()
-    {
+	/// <summary>
+	/// Ends the text group. Should be called after DebugDraw2D.begin_text_group.
+	///
+	/// If you need to create multiple groups, just call DebugDraw2D.begin_text_group again and this function at the end.
+	/// </summary>
+	public static void EndTextGroup()
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_end_text_group", ref func_DebugDraw2D_end_text_group, ref func_load_result_DebugDraw2D_end_text_group))
-                return;
-            func_DebugDraw2D_end_text_group();
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_end_text_group", ref func_DebugDraw2D_end_text_group, ref func_load_result_DebugDraw2D_end_text_group))
+				return;
+			func_DebugDraw2D_end_text_group();
 #endif
-        }
-    }
+		}
+	}
 
-    /// <summary>
-    /// Add or update text in an overlay
-    ///
-    /// </summary>
-    /// <param name="key">Left value if 'value' is set, otherwise the entire string is 'key'</param>
-    /// <param name="value">Value of field</param>
-    /// <param name="priority">Priority of this line. Lower value is higher position</param>
-    /// <param name="color_of_value">Value color</param>
-    /// <param name="duration">Expiration time</param>
-    public static void SetText(string key, string value = "", int priority = 0, Color? color_of_value = null, real_t duration = -1)
-    {
+	/// <summary>
+	/// Add or update text in an overlay
+	///
+	/// </summary>
+	/// <param name="key">Left value if 'value' is set, otherwise the entire string is 'key'</param>
+	/// <param name="value">Value of field</param>
+	/// <param name="priority">Priority of this line. Lower value is higher position</param>
+	/// <param name="color_of_value">Value color</param>
+	/// <param name="duration">Expiration time</param>
+	public static void SetText(string key, string value = "", int priority = 0, Color? color_of_value = null, real_t duration = -1)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_set_text_c", ref func_DebugDraw2D_set_text_c, ref func_load_result_DebugDraw2D_set_text_c))
-                return;
-            func_DebugDraw2D_set_text_c(key, value, priority, color_of_value ?? InternalDD3DApiLoaderUtils_._default_arg_1, duration);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_set_text_c", ref func_DebugDraw2D_set_text_c, ref func_load_result_DebugDraw2D_set_text_c))
+				return;
+			func_DebugDraw2D_set_text_c(key, value, priority, color_of_value ?? InternalDD3DApiLoaderUtils_._default_arg_1, duration);
 #endif
-        }
-    }
+		}
+	}
 
-    /// <summary>
-    /// Clear all text
-    /// </summary>
-    public static void ClearTexts()
-    {
+	/// <summary>
+	/// Clear all text
+	/// </summary>
+	public static void ClearTexts()
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_clear_texts", ref func_DebugDraw2D_clear_texts, ref func_load_result_DebugDraw2D_clear_texts))
-                return;
-            func_DebugDraw2D_clear_texts();
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2D_clear_texts", ref func_DebugDraw2D_clear_texts, ref func_load_result_DebugDraw2D_clear_texts))
+				return;
+			func_DebugDraw2D_clear_texts();
 #endif
-        }
-    }
+		}
+	}
 
 } // class DebugDraw2D
 
@@ -760,113 +760,113 @@ internal static class DebugDraw2D
 /// </summary>
 internal class DebugDraw2DStats : IDisposable
 {
-    IntPtr inst_ptr;
+	IntPtr inst_ptr;
 
-    public DebugDraw2DStats(IntPtr inst_ptr)
-    {
-        this.inst_ptr = inst_ptr;
-    }
+	public DebugDraw2DStats(IntPtr inst_ptr)
+	{
+		this.inst_ptr = inst_ptr;
+	}
 
-    public DebugDraw2DStats(bool instantiate = true)
-    {
-        this.inst_ptr = instantiate ? Create() : CreateNullptr();
-    }
+	public DebugDraw2DStats(bool instantiate = true)
+	{
+		this.inst_ptr = instantiate ? Create() : CreateNullptr();
+	}
 
-    ~DebugDraw2DStats() => Dispose();
+	~DebugDraw2DStats() => Dispose();
 
-    public static explicit operator IntPtr(DebugDraw2DStats o) { return o.inst_ptr; }
+	public static explicit operator IntPtr(DebugDraw2DStats o) { return o.inst_ptr; }
 
-    public void Dispose()
-    {
-        if (inst_ptr != IntPtr.Zero)
-        {
-            Destroy(inst_ptr);
-            inst_ptr = IntPtr.Zero;
-        }
-    }
+	public void Dispose()
+	{
+		if (inst_ptr != IntPtr.Zero)
+		{
+			Destroy(inst_ptr);
+			inst_ptr = IntPtr.Zero;
+		}
+	}
 
-    public long OverlayTextGroups { get => GetOverlayTextGroups(); set => SetOverlayTextGroups(value); }
+	public long OverlayTextGroups { get => GetOverlayTextGroups(); set => SetOverlayTextGroups(value); }
 
-    public long OverlayTextLines { get => GetOverlayTextLines(); set => SetOverlayTextLines(value); }
+	public long OverlayTextLines { get => GetOverlayTextLines(); set => SetOverlayTextLines(value); }
 
 
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw2DStats_get_overlay_text_groups(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DStats_get_overlay_text_groups func_DebugDraw2DStats_get_overlay_text_groups; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_get_overlay_text_groups;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DStats_set_overlay_text_groups(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw2DStats_set_overlay_text_groups func_DebugDraw2DStats_set_overlay_text_groups; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_set_overlay_text_groups;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw2DStats_get_overlay_text_lines(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DStats_get_overlay_text_lines func_DebugDraw2DStats_get_overlay_text_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_get_overlay_text_lines;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DStats_set_overlay_text_lines(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw2DStats_set_overlay_text_lines func_DebugDraw2DStats_set_overlay_text_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_set_overlay_text_lines;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2DStats_create();
-    static dlgt_DebugDraw2DStats_create func_DebugDraw2DStats_create; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_create;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2DStats_create_nullptr();
-    static dlgt_DebugDraw2DStats_create_nullptr func_DebugDraw2DStats_create_nullptr; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_create_nullptr;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DStats_destroy(IntPtr inst_ptr);
-    static dlgt_DebugDraw2DStats_destroy func_DebugDraw2DStats_destroy; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_destroy;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw2DStats_get_overlay_text_groups(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DStats_get_overlay_text_groups func_DebugDraw2DStats_get_overlay_text_groups; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_get_overlay_text_groups;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DStats_set_overlay_text_groups(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw2DStats_set_overlay_text_groups func_DebugDraw2DStats_set_overlay_text_groups; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_set_overlay_text_groups;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw2DStats_get_overlay_text_lines(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DStats_get_overlay_text_lines func_DebugDraw2DStats_get_overlay_text_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_get_overlay_text_lines;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DStats_set_overlay_text_lines(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw2DStats_set_overlay_text_lines func_DebugDraw2DStats_set_overlay_text_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_set_overlay_text_lines;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2DStats_create();
+	static dlgt_DebugDraw2DStats_create func_DebugDraw2DStats_create; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_create;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw2DStats_create_nullptr();
+	static dlgt_DebugDraw2DStats_create_nullptr func_DebugDraw2DStats_create_nullptr; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_create_nullptr;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw2DStats_destroy(IntPtr inst_ptr);
+	static dlgt_DebugDraw2DStats_destroy func_DebugDraw2DStats_destroy; static DD3DFuncLoadingResult func_load_result_DebugDraw2DStats_destroy;
 
-    public long GetOverlayTextGroups()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_get_overlay_text_groups", ref func_DebugDraw2DStats_get_overlay_text_groups, ref func_load_result_DebugDraw2DStats_get_overlay_text_groups))
-            return default;
-        return func_DebugDraw2DStats_get_overlay_text_groups(inst_ptr);
-    }
+	public long GetOverlayTextGroups()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_get_overlay_text_groups", ref func_DebugDraw2DStats_get_overlay_text_groups, ref func_load_result_DebugDraw2DStats_get_overlay_text_groups))
+			return default;
+		return func_DebugDraw2DStats_get_overlay_text_groups(inst_ptr);
+	}
 
-    public void SetOverlayTextGroups(long val)
-    {
+	public void SetOverlayTextGroups(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_set_overlay_text_groups", ref func_DebugDraw2DStats_set_overlay_text_groups, ref func_load_result_DebugDraw2DStats_set_overlay_text_groups))
-                return;
-            func_DebugDraw2DStats_set_overlay_text_groups(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_set_overlay_text_groups", ref func_DebugDraw2DStats_set_overlay_text_groups, ref func_load_result_DebugDraw2DStats_set_overlay_text_groups))
+				return;
+			func_DebugDraw2DStats_set_overlay_text_groups(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetOverlayTextLines()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_get_overlay_text_lines", ref func_DebugDraw2DStats_get_overlay_text_lines, ref func_load_result_DebugDraw2DStats_get_overlay_text_lines))
-            return default;
-        return func_DebugDraw2DStats_get_overlay_text_lines(inst_ptr);
-    }
+	public long GetOverlayTextLines()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_get_overlay_text_lines", ref func_DebugDraw2DStats_get_overlay_text_lines, ref func_load_result_DebugDraw2DStats_get_overlay_text_lines))
+			return default;
+		return func_DebugDraw2DStats_get_overlay_text_lines(inst_ptr);
+	}
 
-    public void SetOverlayTextLines(long val)
-    {
+	public void SetOverlayTextLines(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_set_overlay_text_lines", ref func_DebugDraw2DStats_set_overlay_text_lines, ref func_load_result_DebugDraw2DStats_set_overlay_text_lines))
-                return;
-            func_DebugDraw2DStats_set_overlay_text_lines(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_set_overlay_text_lines", ref func_DebugDraw2DStats_set_overlay_text_lines, ref func_load_result_DebugDraw2DStats_set_overlay_text_lines))
+				return;
+			func_DebugDraw2DStats_set_overlay_text_lines(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    private static IntPtr Create()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_create", ref func_DebugDraw2DStats_create, ref func_load_result_DebugDraw2DStats_create))
-            return IntPtr.Zero;
-        return func_DebugDraw2DStats_create();
-    }
+	private static IntPtr Create()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_create", ref func_DebugDraw2DStats_create, ref func_load_result_DebugDraw2DStats_create))
+			return IntPtr.Zero;
+		return func_DebugDraw2DStats_create();
+	}
 
-    private static IntPtr CreateNullptr()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_create_nullptr", ref func_DebugDraw2DStats_create_nullptr, ref func_load_result_DebugDraw2DStats_create_nullptr))
-            return IntPtr.Zero;
-        return func_DebugDraw2DStats_create_nullptr();
-    }
+	private static IntPtr CreateNullptr()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_create_nullptr", ref func_DebugDraw2DStats_create_nullptr, ref func_load_result_DebugDraw2DStats_create_nullptr))
+			return IntPtr.Zero;
+		return func_DebugDraw2DStats_create_nullptr();
+	}
 
-    private static void Destroy(IntPtr inst_ptr)
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_destroy", ref func_DebugDraw2DStats_destroy, ref func_load_result_DebugDraw2DStats_destroy))
-            return;
-        func_DebugDraw2DStats_destroy(inst_ptr);
-    }
+	private static void Destroy(IntPtr inst_ptr)
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw2DStats_destroy", ref func_DebugDraw2DStats_destroy, ref func_load_result_DebugDraw2DStats_destroy))
+			return;
+		func_DebugDraw2DStats_destroy(inst_ptr);
+	}
 
 }; // class DebugDraw2DStats
 
@@ -879,69 +879,69 @@ internal class DebugDraw2DStats : IDisposable
 /// </summary>
 internal class DebugDraw3DConfig : IDisposable
 {
-    public enum CullingMode : uint
-    {
-        Disabled = 0,
-        Rough = 1,
-        Precise = 2,
-    }
+	public enum CullingMode : uint
+	{
+		Disabled = 0,
+		Rough = 1,
+		Precise = 2,
+	}
 
-    IntPtr inst_ptr;
+	IntPtr inst_ptr;
 
-    public DebugDraw3DConfig(IntPtr inst_ptr)
-    {
-        this.inst_ptr = inst_ptr;
-    }
+	public DebugDraw3DConfig(IntPtr inst_ptr)
+	{
+		this.inst_ptr = inst_ptr;
+	}
 
-    public DebugDraw3DConfig(bool instantiate = true)
-    {
-        this.inst_ptr = instantiate ? Create() : CreateNullptr();
-    }
+	public DebugDraw3DConfig(bool instantiate = true)
+	{
+		this.inst_ptr = instantiate ? Create() : CreateNullptr();
+	}
 
-    ~DebugDraw3DConfig() => Dispose();
+	~DebugDraw3DConfig() => Dispose();
 
-    public static explicit operator IntPtr(DebugDraw3DConfig o) { return o.inst_ptr; }
+	public static explicit operator IntPtr(DebugDraw3DConfig o) { return o.inst_ptr; }
 
-    public void Dispose()
-    {
-        if (inst_ptr != IntPtr.Zero)
-        {
-            Destroy(inst_ptr);
-            inst_ptr = IntPtr.Zero;
-        }
-    }
+	public void Dispose()
+	{
+		if (inst_ptr != IntPtr.Zero)
+		{
+			Destroy(inst_ptr);
+			inst_ptr = IntPtr.Zero;
+		}
+	}
 
-    /// <summary>
-    /// Set whether debug 3D graphics rendering is frozen.
-    /// This means that previously created geometry will not be updated until set to false or until DebugDraw3D.clear_all is called.
-    /// </summary>
-    public bool Freeze3dRender { get => IsFreeze3dRender(); set => SetFreeze3dRender(value); }
+	/// <summary>
+	/// Set whether debug 3D graphics rendering is frozen.
+	/// This means that previously created geometry will not be updated until set to false or until DebugDraw3D.clear_all is called.
+	/// </summary>
+	public bool Freeze3dRender { get => IsFreeze3dRender(); set => SetFreeze3dRender(value); }
 
-    /// <summary>
-    /// Set whether the boundaries of instances are displayed.
-    /// Based on these boundaries, instances are culled if set_use_frustum_culling is activated.
-    /// </summary>
-    public bool VisibleInstanceBounds { get => IsVisibleInstanceBounds(); set => SetVisibleInstanceBounds(value); }
+	/// <summary>
+	/// Set whether the boundaries of instances are displayed.
+	/// Based on these boundaries, instances are culled if set_use_frustum_culling is activated.
+	/// </summary>
+	public bool VisibleInstanceBounds { get => IsVisibleInstanceBounds(); set => SetVisibleInstanceBounds(value); }
 
-    /// <summary>
-    /// <para>Deprecated</para>
-    /// Set whether frustum culling is used.
-    /// This is a wrapper over DebugDraw3DConfig.set_frustum_culling_mode and exists for compatibility with older versions.
-    ///
-    /// <para>
-    /// Enabling or disabling this option does not affect the rough culling based on the camera's AABB of frustum.
-    /// This option enables more accurate culling based on the camera's frustum planes.
-    /// </para>
-    /// </summary>
-    public bool UseFrustumCulling { get => IsUseFrustumCulling(); set => SetUseFrustumCulling(value); }
+	/// <summary>
+	/// <para>Deprecated</para>
+	/// Set whether frustum culling is used.
+	/// This is a wrapper over DebugDraw3DConfig.set_frustum_culling_mode and exists for compatibility with older versions.
+	///
+	/// <para>
+	/// Enabling or disabling this option does not affect the rough culling based on the camera's AABB of frustum.
+	/// This option enables more accurate culling based on the camera's frustum planes.
+	/// </para>
+	/// </summary>
+	public bool UseFrustumCulling { get => IsUseFrustumCulling(); set => SetUseFrustumCulling(value); }
 
-    /// <summary>
-    /// Set frustum culling mode.
-    /// </summary>
-    public DebugDraw3DConfig.CullingMode FrustumCullingMode { get => GetFrustumCullingMode(); set => SetFrustumCullingMode(value); }
+	/// <summary>
+	/// Set frustum culling mode.
+	/// </summary>
+	public DebugDraw3DConfig.CullingMode FrustumCullingMode { get => GetFrustumCullingMode(); set => SetFrustumCullingMode(value); }
 
-    /// <summary>
-    /// Change the distance between the Far and Near Planes of the Viewport's Camera3D.
+	/// <summary>
+	/// Change the distance between the Far and Near Planes of the Viewport's Camera3D.
     /// </summary>
     public real_t FrustumLengthScale { get => GetFrustumLengthScale(); set => SetFrustumLengthScale(value); }
 
@@ -1066,8 +1066,8 @@ internal class DebugDraw3DConfig : IDisposable
     /// This is a wrapper over DebugDraw3DConfig.set_frustum_culling_mode and exists for compatibility with older versions.
     ///
     /// <para>
-    /// Enabling or disabling this option does not affect the rough culling based on the camera's AABB of frustum.
-    /// This option enables more accurate culling based on the camera's frustum planes.
+	/// Enabling or disabling this option does not affect the rough culling based on the camera's AABB of frustum.
+	/// This option enables more accurate culling based on the camera's frustum planes.
     /// </para>
     /// </summary>
     public void SetUseFrustumCulling(bool _state)
@@ -1116,146 +1116,146 @@ internal class DebugDraw3DConfig : IDisposable
     }
 
     /// <summary>
-    /// Change the distance between the Far and Near Planes of the Viewport's Camera3D.
-    /// </summary>
-    public void SetFrustumLengthScale(real_t _distance)
-    {
+	/// Change the distance between the Far and Near Planes of the Viewport's Camera3D.
+	/// </summary>
+	public void SetFrustumLengthScale(real_t _distance)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_set_frustum_length_scale", ref func_DebugDraw3DConfig_set_frustum_length_scale, ref func_load_result_DebugDraw3DConfig_set_frustum_length_scale))
-                return;
-            func_DebugDraw3DConfig_set_frustum_length_scale(inst_ptr, _distance);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_set_frustum_length_scale", ref func_DebugDraw3DConfig_set_frustum_length_scale, ref func_load_result_DebugDraw3DConfig_set_frustum_length_scale))
+				return;
+			func_DebugDraw3DConfig_set_frustum_length_scale(inst_ptr, _distance);
 #endif
-        }
-    }
+		}
+	}
 
-    public real_t GetFrustumLengthScale()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_get_frustum_length_scale", ref func_DebugDraw3DConfig_get_frustum_length_scale, ref func_load_result_DebugDraw3DConfig_get_frustum_length_scale))
-            return default;
-        return func_DebugDraw3DConfig_get_frustum_length_scale(inst_ptr);
-    }
+	public real_t GetFrustumLengthScale()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_get_frustum_length_scale", ref func_DebugDraw3DConfig_get_frustum_length_scale, ref func_load_result_DebugDraw3DConfig_get_frustum_length_scale))
+			return default;
+		return func_DebugDraw3DConfig_get_frustum_length_scale(inst_ptr);
+	}
 
-    /// <summary>
-    /// Set the forced use of the scene camera instead of the editor camera.
-    /// </summary>
-    public void SetForceUseCameraFromScene(bool _state)
-    {
+	/// <summary>
+	/// Set the forced use of the scene camera instead of the editor camera.
+	/// </summary>
+	public void SetForceUseCameraFromScene(bool _state)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_set_force_use_camera_from_scene", ref func_DebugDraw3DConfig_set_force_use_camera_from_scene, ref func_load_result_DebugDraw3DConfig_set_force_use_camera_from_scene))
-                return;
-            func_DebugDraw3DConfig_set_force_use_camera_from_scene(inst_ptr, _state);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_set_force_use_camera_from_scene", ref func_DebugDraw3DConfig_set_force_use_camera_from_scene, ref func_load_result_DebugDraw3DConfig_set_force_use_camera_from_scene))
+				return;
+			func_DebugDraw3DConfig_set_force_use_camera_from_scene(inst_ptr, _state);
 #endif
-        }
-    }
+		}
+	}
 
-    public bool IsForceUseCameraFromScene()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_is_force_use_camera_from_scene", ref func_DebugDraw3DConfig_is_force_use_camera_from_scene, ref func_load_result_DebugDraw3DConfig_is_force_use_camera_from_scene))
-            return default;
-        return func_DebugDraw3DConfig_is_force_use_camera_from_scene(inst_ptr);
-    }
+	public bool IsForceUseCameraFromScene()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_is_force_use_camera_from_scene", ref func_DebugDraw3DConfig_is_force_use_camera_from_scene, ref func_load_result_DebugDraw3DConfig_is_force_use_camera_from_scene))
+			return default;
+		return func_DebugDraw3DConfig_is_force_use_camera_from_scene(inst_ptr);
+	}
 
-    /// <summary>
-    /// Set the visibility layer on which the 3D geometry will be drawn.
-    /// Similar to using VisualInstance3D.layers.
-    /// </summary>
-    public void SetGeometryRenderLayers(int _layers)
-    {
+	/// <summary>
+	/// Set the visibility layer on which the 3D geometry will be drawn.
+	/// Similar to using VisualInstance3D.layers.
+	/// </summary>
+	public void SetGeometryRenderLayers(int _layers)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_set_geometry_render_layers", ref func_DebugDraw3DConfig_set_geometry_render_layers, ref func_load_result_DebugDraw3DConfig_set_geometry_render_layers))
-                return;
-            func_DebugDraw3DConfig_set_geometry_render_layers(inst_ptr, _layers);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_set_geometry_render_layers", ref func_DebugDraw3DConfig_set_geometry_render_layers, ref func_load_result_DebugDraw3DConfig_set_geometry_render_layers))
+				return;
+			func_DebugDraw3DConfig_set_geometry_render_layers(inst_ptr, _layers);
 #endif
-        }
-    }
+		}
+	}
 
-    public int GetGeometryRenderLayers()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_get_geometry_render_layers", ref func_DebugDraw3DConfig_get_geometry_render_layers, ref func_load_result_DebugDraw3DConfig_get_geometry_render_layers))
-            return default;
-        return func_DebugDraw3DConfig_get_geometry_render_layers(inst_ptr);
-    }
+	public int GetGeometryRenderLayers()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_get_geometry_render_layers", ref func_DebugDraw3DConfig_get_geometry_render_layers, ref func_load_result_DebugDraw3DConfig_get_geometry_render_layers))
+			return default;
+		return func_DebugDraw3DConfig_get_geometry_render_layers(inst_ptr);
+	}
 
-    /// <summary>
-    /// Set the default color for the collision point of DebugDraw3D.draw_line_hit.
-    /// </summary>
-    public void SetLineHitColor(Color _new_color)
-    {
+	/// <summary>
+	/// Set the default color for the collision point of DebugDraw3D.draw_line_hit.
+	/// </summary>
+	public void SetLineHitColor(Color _new_color)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_set_line_hit_color", ref func_DebugDraw3DConfig_set_line_hit_color, ref func_load_result_DebugDraw3DConfig_set_line_hit_color))
-                return;
-            func_DebugDraw3DConfig_set_line_hit_color(inst_ptr, _new_color);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_set_line_hit_color", ref func_DebugDraw3DConfig_set_line_hit_color, ref func_load_result_DebugDraw3DConfig_set_line_hit_color))
+				return;
+			func_DebugDraw3DConfig_set_line_hit_color(inst_ptr, _new_color);
 #endif
-        }
-    }
+		}
+	}
 
-    public Color GetLineHitColor()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_get_line_hit_color", ref func_DebugDraw3DConfig_get_line_hit_color, ref func_load_result_DebugDraw3DConfig_get_line_hit_color))
-            return default;
-        return func_DebugDraw3DConfig_get_line_hit_color(inst_ptr);
-    }
+	public Color GetLineHitColor()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_get_line_hit_color", ref func_DebugDraw3DConfig_get_line_hit_color, ref func_load_result_DebugDraw3DConfig_get_line_hit_color))
+			return default;
+		return func_DebugDraw3DConfig_get_line_hit_color(inst_ptr);
+	}
 
-    /// <summary>
-    /// Set the default color for the line after the collision point of DebugDraw3D.draw_line_hit.
-    /// </summary>
-    public void SetLineAfterHitColor(Color _new_color)
-    {
+	/// <summary>
+	/// Set the default color for the line after the collision point of DebugDraw3D.draw_line_hit.
+	/// </summary>
+	public void SetLineAfterHitColor(Color _new_color)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_set_line_after_hit_color", ref func_DebugDraw3DConfig_set_line_after_hit_color, ref func_load_result_DebugDraw3DConfig_set_line_after_hit_color))
-                return;
-            func_DebugDraw3DConfig_set_line_after_hit_color(inst_ptr, _new_color);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_set_line_after_hit_color", ref func_DebugDraw3DConfig_set_line_after_hit_color, ref func_load_result_DebugDraw3DConfig_set_line_after_hit_color))
+				return;
+			func_DebugDraw3DConfig_set_line_after_hit_color(inst_ptr, _new_color);
 #endif
-        }
-    }
+		}
+	}
 
-    public Color GetLineAfterHitColor()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_get_line_after_hit_color", ref func_DebugDraw3DConfig_get_line_after_hit_color, ref func_load_result_DebugDraw3DConfig_get_line_after_hit_color))
-            return default;
-        return func_DebugDraw3DConfig_get_line_after_hit_color(inst_ptr);
-    }
+	public Color GetLineAfterHitColor()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_get_line_after_hit_color", ref func_DebugDraw3DConfig_get_line_after_hit_color, ref func_load_result_DebugDraw3DConfig_get_line_after_hit_color))
+			return default;
+		return func_DebugDraw3DConfig_get_line_after_hit_color(inst_ptr);
+	}
 
-    private static IntPtr Create()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_create", ref func_DebugDraw3DConfig_create, ref func_load_result_DebugDraw3DConfig_create))
-            return IntPtr.Zero;
-        return func_DebugDraw3DConfig_create();
-    }
+	private static IntPtr Create()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_create", ref func_DebugDraw3DConfig_create, ref func_load_result_DebugDraw3DConfig_create))
+			return IntPtr.Zero;
+		return func_DebugDraw3DConfig_create();
+	}
 
-    private static IntPtr CreateNullptr()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_create_nullptr", ref func_DebugDraw3DConfig_create_nullptr, ref func_load_result_DebugDraw3DConfig_create_nullptr))
-            return IntPtr.Zero;
-        return func_DebugDraw3DConfig_create_nullptr();
-    }
+	private static IntPtr CreateNullptr()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_create_nullptr", ref func_DebugDraw3DConfig_create_nullptr, ref func_load_result_DebugDraw3DConfig_create_nullptr))
+			return IntPtr.Zero;
+		return func_DebugDraw3DConfig_create_nullptr();
+	}
 
-    private static void Destroy(IntPtr inst_ptr)
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_destroy", ref func_DebugDraw3DConfig_destroy, ref func_load_result_DebugDraw3DConfig_destroy))
-            return;
-        func_DebugDraw3DConfig_destroy(inst_ptr);
-    }
+	private static void Destroy(IntPtr inst_ptr)
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DConfig_destroy", ref func_DebugDraw3DConfig_destroy, ref func_load_result_DebugDraw3DConfig_destroy))
+			return;
+		func_DebugDraw3DConfig_destroy(inst_ptr);
+	}
 
 }; // class DebugDraw3DConfig
 
@@ -3045,23 +3045,23 @@ internal static class DebugDraw3D
     ///
     /// </summary>
     /// <param name="position">Center position of Label</param>
-    /// <param name="text">Label's text</param>
-    /// <param name="size">Font size</param>
-    /// <param name="color">Primary color</param>
-    /// <param name="duration">The duration of how long the object will be visible</param>
-    public static void DrawText(Vector3 position, string text, int size = 32, Color? color = null, real_t duration = 0)
-    {
+	/// <param name="text">Label's text</param>
+	/// <param name="size">Font size</param>
+	/// <param name="color">Primary color</param>
+	/// <param name="duration">The duration of how long the object will be visible</param>
+	public static void DrawText(Vector3 position, string text, int size = 32, Color? color = null, real_t duration = 0)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3D_draw_text_c", ref func_DebugDraw3D_draw_text_c, ref func_load_result_DebugDraw3D_draw_text_c))
-                return;
-            func_DebugDraw3D_draw_text_c(position, text, size, color ?? InternalDD3DApiLoaderUtils_._default_arg_1, duration);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3D_draw_text_c", ref func_DebugDraw3D_draw_text_c, ref func_load_result_DebugDraw3D_draw_text_c))
+				return;
+			func_DebugDraw3D_draw_text_c(position, text, size, color ?? InternalDD3DApiLoaderUtils_._default_arg_1, duration);
 #endif
-        }
-    }
+		}
+	}
 
 } // class DebugDraw3D
 
@@ -3082,707 +3082,707 @@ internal static class DebugDraw3D
 /// </summary>
 internal class DebugDraw3DStats : IDisposable
 {
-    IntPtr inst_ptr;
+	IntPtr inst_ptr;
 
-    public DebugDraw3DStats(IntPtr inst_ptr)
-    {
-        this.inst_ptr = inst_ptr;
-    }
+	public DebugDraw3DStats(IntPtr inst_ptr)
+	{
+		this.inst_ptr = inst_ptr;
+	}
 
-    public DebugDraw3DStats(bool instantiate = true)
-    {
-        this.inst_ptr = instantiate ? Create() : CreateNullptr();
-    }
+	public DebugDraw3DStats(bool instantiate = true)
+	{
+		this.inst_ptr = instantiate ? Create() : CreateNullptr();
+	}
 
-    ~DebugDraw3DStats() => Dispose();
+	~DebugDraw3DStats() => Dispose();
 
-    public static explicit operator IntPtr(DebugDraw3DStats o) { return o.inst_ptr; }
+	public static explicit operator IntPtr(DebugDraw3DStats o) { return o.inst_ptr; }
 
-    public void Dispose()
-    {
-        if (inst_ptr != IntPtr.Zero)
-        {
-            Destroy(inst_ptr);
-            inst_ptr = IntPtr.Zero;
-        }
-    }
+	public void Dispose()
+	{
+		if (inst_ptr != IntPtr.Zero)
+		{
+			Destroy(inst_ptr);
+			inst_ptr = IntPtr.Zero;
+		}
+	}
 
-    public long Instances { get => GetInstances(); set => SetInstances(value); }
+	public long Instances { get => GetInstances(); set => SetInstances(value); }
 
-    public long Lines { get => GetLines(); set => SetLines(value); }
+	public long Lines { get => GetLines(); set => SetLines(value); }
 
-    public long InstancesPhysics { get => GetInstancesPhysics(); set => SetInstancesPhysics(value); }
+	public long InstancesPhysics { get => GetInstancesPhysics(); set => SetInstancesPhysics(value); }
 
-    public long LinesPhysics { get => GetLinesPhysics(); set => SetLinesPhysics(value); }
+	public long LinesPhysics { get => GetLinesPhysics(); set => SetLinesPhysics(value); }
 
-    public long TotalGeometry { get => GetTotalGeometry(); set => SetTotalGeometry(value); }
+	public long TotalGeometry { get => GetTotalGeometry(); set => SetTotalGeometry(value); }
 
-    public long VisibleInstances { get => GetVisibleInstances(); set => SetVisibleInstances(value); }
+	public long VisibleInstances { get => GetVisibleInstances(); set => SetVisibleInstances(value); }
 
-    public long VisibleLines { get => GetVisibleLines(); set => SetVisibleLines(value); }
+	public long VisibleLines { get => GetVisibleLines(); set => SetVisibleLines(value); }
 
-    public long TotalVisible { get => GetTotalVisible(); set => SetTotalVisible(value); }
+	public long TotalVisible { get => GetTotalVisible(); set => SetTotalVisible(value); }
 
-    public long TimeFillingBuffersInstancesUsec { get => GetTimeFillingBuffersInstancesUsec(); set => SetTimeFillingBuffersInstancesUsec(value); }
+	public long TimeFillingBuffersInstancesUsec { get => GetTimeFillingBuffersInstancesUsec(); set => SetTimeFillingBuffersInstancesUsec(value); }
 
-    public long TimeFillingBuffersLinesUsec { get => GetTimeFillingBuffersLinesUsec(); set => SetTimeFillingBuffersLinesUsec(value); }
+	public long TimeFillingBuffersLinesUsec { get => GetTimeFillingBuffersLinesUsec(); set => SetTimeFillingBuffersLinesUsec(value); }
 
-    public long TimeFillingBuffersInstancesPhysicsUsec { get => GetTimeFillingBuffersInstancesPhysicsUsec(); set => SetTimeFillingBuffersInstancesPhysicsUsec(value); }
+	public long TimeFillingBuffersInstancesPhysicsUsec { get => GetTimeFillingBuffersInstancesPhysicsUsec(); set => SetTimeFillingBuffersInstancesPhysicsUsec(value); }
 
-    public long TimeFillingBuffersLinesPhysicsUsec { get => GetTimeFillingBuffersLinesPhysicsUsec(); set => SetTimeFillingBuffersLinesPhysicsUsec(value); }
+	public long TimeFillingBuffersLinesPhysicsUsec { get => GetTimeFillingBuffersLinesPhysicsUsec(); set => SetTimeFillingBuffersLinesPhysicsUsec(value); }
 
-    public long TotalTimeFillingBuffersUsec { get => GetTotalTimeFillingBuffersUsec(); set => SetTotalTimeFillingBuffersUsec(value); }
+	public long TotalTimeFillingBuffersUsec { get => GetTotalTimeFillingBuffersUsec(); set => SetTotalTimeFillingBuffersUsec(value); }
 
-    public long TimeCullingInstancesUsec { get => GetTimeCullingInstancesUsec(); set => SetTimeCullingInstancesUsec(value); }
+	public long TimeCullingInstancesUsec { get => GetTimeCullingInstancesUsec(); set => SetTimeCullingInstancesUsec(value); }
 
-    public long TimeCullingLinesUsec { get => GetTimeCullingLinesUsec(); set => SetTimeCullingLinesUsec(value); }
+	public long TimeCullingLinesUsec { get => GetTimeCullingLinesUsec(); set => SetTimeCullingLinesUsec(value); }
 
-    public long TotalTimeCullingUsec { get => GetTotalTimeCullingUsec(); set => SetTotalTimeCullingUsec(value); }
+	public long TotalTimeCullingUsec { get => GetTotalTimeCullingUsec(); set => SetTotalTimeCullingUsec(value); }
 
-    public long TotalTimeSpentUsec { get => GetTotalTimeSpentUsec(); set => SetTotalTimeSpentUsec(value); }
+	public long TotalTimeSpentUsec { get => GetTotalTimeSpentUsec(); set => SetTotalTimeSpentUsec(value); }
 
-    public long CreatedScopedConfigs { get => GetCreatedScopedConfigs(); set => SetCreatedScopedConfigs(value); }
+	public long CreatedScopedConfigs { get => GetCreatedScopedConfigs(); set => SetCreatedScopedConfigs(value); }
 
-    public long OrphanScopedConfigs { get => GetOrphanScopedConfigs(); set => SetOrphanScopedConfigs(value); }
+	public long OrphanScopedConfigs { get => GetOrphanScopedConfigs(); set => SetOrphanScopedConfigs(value); }
 
-    public long NodesLabel3dVisible { get => GetNodesLabel3dVisible(); set => SetNodesLabel3dVisible(value); }
+	public long NodesLabel3dVisible { get => GetNodesLabel3dVisible(); set => SetNodesLabel3dVisible(value); }
 
-    public long NodesLabel3dVisiblePhysics { get => GetNodesLabel3dVisiblePhysics(); set => SetNodesLabel3dVisiblePhysics(value); }
+	public long NodesLabel3dVisiblePhysics { get => GetNodesLabel3dVisiblePhysics(); set => SetNodesLabel3dVisiblePhysics(value); }
 
-    public long NodesLabel3dExists { get => GetNodesLabel3dExists(); set => SetNodesLabel3dExists(value); }
+	public long NodesLabel3dExists { get => GetNodesLabel3dExists(); set => SetNodesLabel3dExists(value); }
 
-    public long NodesLabel3dExistsPhysics { get => GetNodesLabel3dExistsPhysics(); set => SetNodesLabel3dExistsPhysics(value); }
+	public long NodesLabel3dExistsPhysics { get => GetNodesLabel3dExistsPhysics(); set => SetNodesLabel3dExistsPhysics(value); }
 
-    public long NodesLabel3dExistsTotal { get => GetNodesLabel3dExistsTotal(); set => SetNodesLabel3dExistsTotal(value); }
+	public long NodesLabel3dExistsTotal { get => GetNodesLabel3dExistsTotal(); set => SetNodesLabel3dExistsTotal(value); }
 
 
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_instances(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_instances func_DebugDraw3DStats_get_instances; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_instances;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_instances(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_instances func_DebugDraw3DStats_set_instances; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_instances;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_lines(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_lines func_DebugDraw3DStats_get_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_lines;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_lines(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_lines func_DebugDraw3DStats_set_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_lines;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_instances_physics(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_instances_physics func_DebugDraw3DStats_get_instances_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_instances_physics;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_instances_physics(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_instances_physics func_DebugDraw3DStats_set_instances_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_instances_physics;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_lines_physics(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_lines_physics func_DebugDraw3DStats_get_lines_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_lines_physics;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_lines_physics(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_lines_physics func_DebugDraw3DStats_set_lines_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_lines_physics;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_total_geometry(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_total_geometry func_DebugDraw3DStats_get_total_geometry; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_total_geometry;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_total_geometry(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_total_geometry func_DebugDraw3DStats_set_total_geometry; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_total_geometry;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_visible_instances(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_visible_instances func_DebugDraw3DStats_get_visible_instances; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_visible_instances;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_visible_instances(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_visible_instances func_DebugDraw3DStats_set_visible_instances; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_visible_instances;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_visible_lines(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_visible_lines func_DebugDraw3DStats_get_visible_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_visible_lines;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_visible_lines(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_visible_lines func_DebugDraw3DStats_set_visible_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_visible_lines;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_total_visible(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_total_visible func_DebugDraw3DStats_get_total_visible; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_total_visible;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_total_visible(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_total_visible func_DebugDraw3DStats_set_total_visible; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_total_visible;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_filling_buffers_instances_usec(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_time_filling_buffers_instances_usec func_DebugDraw3DStats_get_time_filling_buffers_instances_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_filling_buffers_instances_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_filling_buffers_instances_usec(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_time_filling_buffers_instances_usec func_DebugDraw3DStats_set_time_filling_buffers_instances_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_filling_buffers_instances_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_filling_buffers_lines_usec(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_time_filling_buffers_lines_usec func_DebugDraw3DStats_get_time_filling_buffers_lines_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_filling_buffers_lines_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_filling_buffers_lines_usec(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_time_filling_buffers_lines_usec func_DebugDraw3DStats_set_time_filling_buffers_lines_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_filling_buffers_lines_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec func_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec func_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec func_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec func_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_total_time_filling_buffers_usec(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_total_time_filling_buffers_usec func_DebugDraw3DStats_get_total_time_filling_buffers_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_total_time_filling_buffers_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_total_time_filling_buffers_usec(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_total_time_filling_buffers_usec func_DebugDraw3DStats_set_total_time_filling_buffers_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_total_time_filling_buffers_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_culling_instances_usec(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_time_culling_instances_usec func_DebugDraw3DStats_get_time_culling_instances_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_culling_instances_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_culling_instances_usec(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_time_culling_instances_usec func_DebugDraw3DStats_set_time_culling_instances_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_culling_instances_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_culling_lines_usec(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_time_culling_lines_usec func_DebugDraw3DStats_get_time_culling_lines_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_culling_lines_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_culling_lines_usec(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_time_culling_lines_usec func_DebugDraw3DStats_set_time_culling_lines_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_culling_lines_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_total_time_culling_usec(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_total_time_culling_usec func_DebugDraw3DStats_get_total_time_culling_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_total_time_culling_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_total_time_culling_usec(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_total_time_culling_usec func_DebugDraw3DStats_set_total_time_culling_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_total_time_culling_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_total_time_spent_usec(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_total_time_spent_usec func_DebugDraw3DStats_get_total_time_spent_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_total_time_spent_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_total_time_spent_usec(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_total_time_spent_usec func_DebugDraw3DStats_set_total_time_spent_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_total_time_spent_usec;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_created_scoped_configs(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_created_scoped_configs func_DebugDraw3DStats_get_created_scoped_configs; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_created_scoped_configs;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_created_scoped_configs(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_created_scoped_configs func_DebugDraw3DStats_set_created_scoped_configs; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_created_scoped_configs;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_orphan_scoped_configs(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_orphan_scoped_configs func_DebugDraw3DStats_get_orphan_scoped_configs; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_orphan_scoped_configs;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_orphan_scoped_configs(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_orphan_scoped_configs func_DebugDraw3DStats_set_orphan_scoped_configs; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_orphan_scoped_configs;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_nodes_label3d_visible(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_nodes_label3d_visible func_DebugDraw3DStats_get_nodes_label3d_visible; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_nodes_label3d_visible;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_nodes_label3d_visible(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_nodes_label3d_visible func_DebugDraw3DStats_set_nodes_label3d_visible; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_nodes_label3d_visible;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_nodes_label3d_visible_physics(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_nodes_label3d_visible_physics func_DebugDraw3DStats_get_nodes_label3d_visible_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_nodes_label3d_visible_physics;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_nodes_label3d_visible_physics(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_nodes_label3d_visible_physics func_DebugDraw3DStats_set_nodes_label3d_visible_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_nodes_label3d_visible_physics;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_nodes_label3d_exists(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_nodes_label3d_exists func_DebugDraw3DStats_get_nodes_label3d_exists; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_nodes_label3d_exists;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_nodes_label3d_exists(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_nodes_label3d_exists func_DebugDraw3DStats_set_nodes_label3d_exists; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_nodes_label3d_exists;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_nodes_label3d_exists_physics(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_nodes_label3d_exists_physics func_DebugDraw3DStats_get_nodes_label3d_exists_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_nodes_label3d_exists_physics;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_nodes_label3d_exists_physics(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_nodes_label3d_exists_physics func_DebugDraw3DStats_set_nodes_label3d_exists_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_nodes_label3d_exists_physics;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_nodes_label3d_exists_total(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_get_nodes_label3d_exists_total func_DebugDraw3DStats_get_nodes_label3d_exists_total; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_nodes_label3d_exists_total;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_nodes_label3d_exists_total(IntPtr inst_ptr, long val);
-    static dlgt_DebugDraw3DStats_set_nodes_label3d_exists_total func_DebugDraw3DStats_set_nodes_label3d_exists_total; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_nodes_label3d_exists_total;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw3DStats_create();
-    static dlgt_DebugDraw3DStats_create func_DebugDraw3DStats_create; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_create;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw3DStats_create_nullptr();
-    static dlgt_DebugDraw3DStats_create_nullptr func_DebugDraw3DStats_create_nullptr; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_create_nullptr;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_destroy(IntPtr inst_ptr);
-    static dlgt_DebugDraw3DStats_destroy func_DebugDraw3DStats_destroy; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_destroy;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_instances(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_instances func_DebugDraw3DStats_get_instances; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_instances;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_instances(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_instances func_DebugDraw3DStats_set_instances; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_instances;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_lines(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_lines func_DebugDraw3DStats_get_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_lines;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_lines(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_lines func_DebugDraw3DStats_set_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_lines;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_instances_physics(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_instances_physics func_DebugDraw3DStats_get_instances_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_instances_physics;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_instances_physics(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_instances_physics func_DebugDraw3DStats_set_instances_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_instances_physics;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_lines_physics(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_lines_physics func_DebugDraw3DStats_get_lines_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_lines_physics;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_lines_physics(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_lines_physics func_DebugDraw3DStats_set_lines_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_lines_physics;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_total_geometry(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_total_geometry func_DebugDraw3DStats_get_total_geometry; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_total_geometry;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_total_geometry(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_total_geometry func_DebugDraw3DStats_set_total_geometry; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_total_geometry;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_visible_instances(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_visible_instances func_DebugDraw3DStats_get_visible_instances; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_visible_instances;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_visible_instances(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_visible_instances func_DebugDraw3DStats_set_visible_instances; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_visible_instances;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_visible_lines(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_visible_lines func_DebugDraw3DStats_get_visible_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_visible_lines;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_visible_lines(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_visible_lines func_DebugDraw3DStats_set_visible_lines; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_visible_lines;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_total_visible(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_total_visible func_DebugDraw3DStats_get_total_visible; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_total_visible;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_total_visible(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_total_visible func_DebugDraw3DStats_set_total_visible; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_total_visible;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_filling_buffers_instances_usec(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_time_filling_buffers_instances_usec func_DebugDraw3DStats_get_time_filling_buffers_instances_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_filling_buffers_instances_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_filling_buffers_instances_usec(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_time_filling_buffers_instances_usec func_DebugDraw3DStats_set_time_filling_buffers_instances_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_filling_buffers_instances_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_filling_buffers_lines_usec(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_time_filling_buffers_lines_usec func_DebugDraw3DStats_get_time_filling_buffers_lines_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_filling_buffers_lines_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_filling_buffers_lines_usec(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_time_filling_buffers_lines_usec func_DebugDraw3DStats_set_time_filling_buffers_lines_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_filling_buffers_lines_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec func_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec func_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec func_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec func_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_total_time_filling_buffers_usec(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_total_time_filling_buffers_usec func_DebugDraw3DStats_get_total_time_filling_buffers_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_total_time_filling_buffers_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_total_time_filling_buffers_usec(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_total_time_filling_buffers_usec func_DebugDraw3DStats_set_total_time_filling_buffers_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_total_time_filling_buffers_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_culling_instances_usec(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_time_culling_instances_usec func_DebugDraw3DStats_get_time_culling_instances_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_culling_instances_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_culling_instances_usec(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_time_culling_instances_usec func_DebugDraw3DStats_set_time_culling_instances_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_culling_instances_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_time_culling_lines_usec(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_time_culling_lines_usec func_DebugDraw3DStats_get_time_culling_lines_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_time_culling_lines_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_time_culling_lines_usec(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_time_culling_lines_usec func_DebugDraw3DStats_set_time_culling_lines_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_time_culling_lines_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_total_time_culling_usec(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_total_time_culling_usec func_DebugDraw3DStats_get_total_time_culling_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_total_time_culling_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_total_time_culling_usec(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_total_time_culling_usec func_DebugDraw3DStats_set_total_time_culling_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_total_time_culling_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_total_time_spent_usec(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_total_time_spent_usec func_DebugDraw3DStats_get_total_time_spent_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_total_time_spent_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_total_time_spent_usec(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_total_time_spent_usec func_DebugDraw3DStats_set_total_time_spent_usec; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_total_time_spent_usec;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_created_scoped_configs(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_created_scoped_configs func_DebugDraw3DStats_get_created_scoped_configs; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_created_scoped_configs;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_created_scoped_configs(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_created_scoped_configs func_DebugDraw3DStats_set_created_scoped_configs; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_created_scoped_configs;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_orphan_scoped_configs(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_orphan_scoped_configs func_DebugDraw3DStats_get_orphan_scoped_configs; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_orphan_scoped_configs;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_orphan_scoped_configs(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_orphan_scoped_configs func_DebugDraw3DStats_set_orphan_scoped_configs; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_orphan_scoped_configs;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_nodes_label3d_visible(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_nodes_label3d_visible func_DebugDraw3DStats_get_nodes_label3d_visible; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_nodes_label3d_visible;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_nodes_label3d_visible(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_nodes_label3d_visible func_DebugDraw3DStats_set_nodes_label3d_visible; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_nodes_label3d_visible;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_nodes_label3d_visible_physics(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_nodes_label3d_visible_physics func_DebugDraw3DStats_get_nodes_label3d_visible_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_nodes_label3d_visible_physics;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_nodes_label3d_visible_physics(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_nodes_label3d_visible_physics func_DebugDraw3DStats_set_nodes_label3d_visible_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_nodes_label3d_visible_physics;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_nodes_label3d_exists(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_nodes_label3d_exists func_DebugDraw3DStats_get_nodes_label3d_exists; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_nodes_label3d_exists;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_nodes_label3d_exists(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_nodes_label3d_exists func_DebugDraw3DStats_set_nodes_label3d_exists; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_nodes_label3d_exists;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_nodes_label3d_exists_physics(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_nodes_label3d_exists_physics func_DebugDraw3DStats_get_nodes_label3d_exists_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_nodes_label3d_exists_physics;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_nodes_label3d_exists_physics(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_nodes_label3d_exists_physics func_DebugDraw3DStats_set_nodes_label3d_exists_physics; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_nodes_label3d_exists_physics;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate long dlgt_DebugDraw3DStats_get_nodes_label3d_exists_total(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_get_nodes_label3d_exists_total func_DebugDraw3DStats_get_nodes_label3d_exists_total; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_get_nodes_label3d_exists_total;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_set_nodes_label3d_exists_total(IntPtr inst_ptr, long val);
+	static dlgt_DebugDraw3DStats_set_nodes_label3d_exists_total func_DebugDraw3DStats_set_nodes_label3d_exists_total; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_set_nodes_label3d_exists_total;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw3DStats_create();
+	static dlgt_DebugDraw3DStats_create func_DebugDraw3DStats_create; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_create;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate IntPtr dlgt_DebugDraw3DStats_create_nullptr();
+	static dlgt_DebugDraw3DStats_create_nullptr func_DebugDraw3DStats_create_nullptr; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_create_nullptr;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDraw3DStats_destroy(IntPtr inst_ptr);
+	static dlgt_DebugDraw3DStats_destroy func_DebugDraw3DStats_destroy; static DD3DFuncLoadingResult func_load_result_DebugDraw3DStats_destroy;
 
-    public long GetInstances()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_instances", ref func_DebugDraw3DStats_get_instances, ref func_load_result_DebugDraw3DStats_get_instances))
-            return default;
-        return func_DebugDraw3DStats_get_instances(inst_ptr);
-    }
+	public long GetInstances()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_instances", ref func_DebugDraw3DStats_get_instances, ref func_load_result_DebugDraw3DStats_get_instances))
+			return default;
+		return func_DebugDraw3DStats_get_instances(inst_ptr);
+	}
 
-    public void SetInstances(long val)
-    {
+	public void SetInstances(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_instances", ref func_DebugDraw3DStats_set_instances, ref func_load_result_DebugDraw3DStats_set_instances))
-                return;
-            func_DebugDraw3DStats_set_instances(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_instances", ref func_DebugDraw3DStats_set_instances, ref func_load_result_DebugDraw3DStats_set_instances))
+				return;
+			func_DebugDraw3DStats_set_instances(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetLines()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_lines", ref func_DebugDraw3DStats_get_lines, ref func_load_result_DebugDraw3DStats_get_lines))
-            return default;
-        return func_DebugDraw3DStats_get_lines(inst_ptr);
-    }
+	public long GetLines()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_lines", ref func_DebugDraw3DStats_get_lines, ref func_load_result_DebugDraw3DStats_get_lines))
+			return default;
+		return func_DebugDraw3DStats_get_lines(inst_ptr);
+	}
 
-    public void SetLines(long val)
-    {
+	public void SetLines(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_lines", ref func_DebugDraw3DStats_set_lines, ref func_load_result_DebugDraw3DStats_set_lines))
-                return;
-            func_DebugDraw3DStats_set_lines(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_lines", ref func_DebugDraw3DStats_set_lines, ref func_load_result_DebugDraw3DStats_set_lines))
+				return;
+			func_DebugDraw3DStats_set_lines(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetInstancesPhysics()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_instances_physics", ref func_DebugDraw3DStats_get_instances_physics, ref func_load_result_DebugDraw3DStats_get_instances_physics))
-            return default;
-        return func_DebugDraw3DStats_get_instances_physics(inst_ptr);
-    }
+	public long GetInstancesPhysics()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_instances_physics", ref func_DebugDraw3DStats_get_instances_physics, ref func_load_result_DebugDraw3DStats_get_instances_physics))
+			return default;
+		return func_DebugDraw3DStats_get_instances_physics(inst_ptr);
+	}
 
-    public void SetInstancesPhysics(long val)
-    {
+	public void SetInstancesPhysics(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_instances_physics", ref func_DebugDraw3DStats_set_instances_physics, ref func_load_result_DebugDraw3DStats_set_instances_physics))
-                return;
-            func_DebugDraw3DStats_set_instances_physics(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_instances_physics", ref func_DebugDraw3DStats_set_instances_physics, ref func_load_result_DebugDraw3DStats_set_instances_physics))
+				return;
+			func_DebugDraw3DStats_set_instances_physics(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetLinesPhysics()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_lines_physics", ref func_DebugDraw3DStats_get_lines_physics, ref func_load_result_DebugDraw3DStats_get_lines_physics))
-            return default;
-        return func_DebugDraw3DStats_get_lines_physics(inst_ptr);
-    }
+	public long GetLinesPhysics()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_lines_physics", ref func_DebugDraw3DStats_get_lines_physics, ref func_load_result_DebugDraw3DStats_get_lines_physics))
+			return default;
+		return func_DebugDraw3DStats_get_lines_physics(inst_ptr);
+	}
 
-    public void SetLinesPhysics(long val)
-    {
+	public void SetLinesPhysics(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_lines_physics", ref func_DebugDraw3DStats_set_lines_physics, ref func_load_result_DebugDraw3DStats_set_lines_physics))
-                return;
-            func_DebugDraw3DStats_set_lines_physics(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_lines_physics", ref func_DebugDraw3DStats_set_lines_physics, ref func_load_result_DebugDraw3DStats_set_lines_physics))
+				return;
+			func_DebugDraw3DStats_set_lines_physics(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTotalGeometry()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_total_geometry", ref func_DebugDraw3DStats_get_total_geometry, ref func_load_result_DebugDraw3DStats_get_total_geometry))
-            return default;
-        return func_DebugDraw3DStats_get_total_geometry(inst_ptr);
-    }
+	public long GetTotalGeometry()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_total_geometry", ref func_DebugDraw3DStats_get_total_geometry, ref func_load_result_DebugDraw3DStats_get_total_geometry))
+			return default;
+		return func_DebugDraw3DStats_get_total_geometry(inst_ptr);
+	}
 
-    public void SetTotalGeometry(long val)
-    {
+	public void SetTotalGeometry(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_total_geometry", ref func_DebugDraw3DStats_set_total_geometry, ref func_load_result_DebugDraw3DStats_set_total_geometry))
-                return;
-            func_DebugDraw3DStats_set_total_geometry(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_total_geometry", ref func_DebugDraw3DStats_set_total_geometry, ref func_load_result_DebugDraw3DStats_set_total_geometry))
+				return;
+			func_DebugDraw3DStats_set_total_geometry(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetVisibleInstances()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_visible_instances", ref func_DebugDraw3DStats_get_visible_instances, ref func_load_result_DebugDraw3DStats_get_visible_instances))
-            return default;
-        return func_DebugDraw3DStats_get_visible_instances(inst_ptr);
-    }
+	public long GetVisibleInstances()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_visible_instances", ref func_DebugDraw3DStats_get_visible_instances, ref func_load_result_DebugDraw3DStats_get_visible_instances))
+			return default;
+		return func_DebugDraw3DStats_get_visible_instances(inst_ptr);
+	}
 
-    public void SetVisibleInstances(long val)
-    {
+	public void SetVisibleInstances(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_visible_instances", ref func_DebugDraw3DStats_set_visible_instances, ref func_load_result_DebugDraw3DStats_set_visible_instances))
-                return;
-            func_DebugDraw3DStats_set_visible_instances(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_visible_instances", ref func_DebugDraw3DStats_set_visible_instances, ref func_load_result_DebugDraw3DStats_set_visible_instances))
+				return;
+			func_DebugDraw3DStats_set_visible_instances(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetVisibleLines()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_visible_lines", ref func_DebugDraw3DStats_get_visible_lines, ref func_load_result_DebugDraw3DStats_get_visible_lines))
-            return default;
-        return func_DebugDraw3DStats_get_visible_lines(inst_ptr);
-    }
+	public long GetVisibleLines()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_visible_lines", ref func_DebugDraw3DStats_get_visible_lines, ref func_load_result_DebugDraw3DStats_get_visible_lines))
+			return default;
+		return func_DebugDraw3DStats_get_visible_lines(inst_ptr);
+	}
 
-    public void SetVisibleLines(long val)
-    {
+	public void SetVisibleLines(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_visible_lines", ref func_DebugDraw3DStats_set_visible_lines, ref func_load_result_DebugDraw3DStats_set_visible_lines))
-                return;
-            func_DebugDraw3DStats_set_visible_lines(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_visible_lines", ref func_DebugDraw3DStats_set_visible_lines, ref func_load_result_DebugDraw3DStats_set_visible_lines))
+				return;
+			func_DebugDraw3DStats_set_visible_lines(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTotalVisible()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_total_visible", ref func_DebugDraw3DStats_get_total_visible, ref func_load_result_DebugDraw3DStats_get_total_visible))
-            return default;
-        return func_DebugDraw3DStats_get_total_visible(inst_ptr);
-    }
+	public long GetTotalVisible()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_total_visible", ref func_DebugDraw3DStats_get_total_visible, ref func_load_result_DebugDraw3DStats_get_total_visible))
+			return default;
+		return func_DebugDraw3DStats_get_total_visible(inst_ptr);
+	}
 
-    public void SetTotalVisible(long val)
-    {
+	public void SetTotalVisible(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_total_visible", ref func_DebugDraw3DStats_set_total_visible, ref func_load_result_DebugDraw3DStats_set_total_visible))
-                return;
-            func_DebugDraw3DStats_set_total_visible(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_total_visible", ref func_DebugDraw3DStats_set_total_visible, ref func_load_result_DebugDraw3DStats_set_total_visible))
+				return;
+			func_DebugDraw3DStats_set_total_visible(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTimeFillingBuffersInstancesUsec()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_filling_buffers_instances_usec", ref func_DebugDraw3DStats_get_time_filling_buffers_instances_usec, ref func_load_result_DebugDraw3DStats_get_time_filling_buffers_instances_usec))
-            return default;
-        return func_DebugDraw3DStats_get_time_filling_buffers_instances_usec(inst_ptr);
-    }
+	public long GetTimeFillingBuffersInstancesUsec()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_filling_buffers_instances_usec", ref func_DebugDraw3DStats_get_time_filling_buffers_instances_usec, ref func_load_result_DebugDraw3DStats_get_time_filling_buffers_instances_usec))
+			return default;
+		return func_DebugDraw3DStats_get_time_filling_buffers_instances_usec(inst_ptr);
+	}
 
-    public void SetTimeFillingBuffersInstancesUsec(long val)
-    {
+	public void SetTimeFillingBuffersInstancesUsec(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_filling_buffers_instances_usec", ref func_DebugDraw3DStats_set_time_filling_buffers_instances_usec, ref func_load_result_DebugDraw3DStats_set_time_filling_buffers_instances_usec))
-                return;
-            func_DebugDraw3DStats_set_time_filling_buffers_instances_usec(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_filling_buffers_instances_usec", ref func_DebugDraw3DStats_set_time_filling_buffers_instances_usec, ref func_load_result_DebugDraw3DStats_set_time_filling_buffers_instances_usec))
+				return;
+			func_DebugDraw3DStats_set_time_filling_buffers_instances_usec(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTimeFillingBuffersLinesUsec()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_filling_buffers_lines_usec", ref func_DebugDraw3DStats_get_time_filling_buffers_lines_usec, ref func_load_result_DebugDraw3DStats_get_time_filling_buffers_lines_usec))
-            return default;
-        return func_DebugDraw3DStats_get_time_filling_buffers_lines_usec(inst_ptr);
-    }
+	public long GetTimeFillingBuffersLinesUsec()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_filling_buffers_lines_usec", ref func_DebugDraw3DStats_get_time_filling_buffers_lines_usec, ref func_load_result_DebugDraw3DStats_get_time_filling_buffers_lines_usec))
+			return default;
+		return func_DebugDraw3DStats_get_time_filling_buffers_lines_usec(inst_ptr);
+	}
 
-    public void SetTimeFillingBuffersLinesUsec(long val)
-    {
+	public void SetTimeFillingBuffersLinesUsec(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_filling_buffers_lines_usec", ref func_DebugDraw3DStats_set_time_filling_buffers_lines_usec, ref func_load_result_DebugDraw3DStats_set_time_filling_buffers_lines_usec))
-                return;
-            func_DebugDraw3DStats_set_time_filling_buffers_lines_usec(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_filling_buffers_lines_usec", ref func_DebugDraw3DStats_set_time_filling_buffers_lines_usec, ref func_load_result_DebugDraw3DStats_set_time_filling_buffers_lines_usec))
+				return;
+			func_DebugDraw3DStats_set_time_filling_buffers_lines_usec(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTimeFillingBuffersInstancesPhysicsUsec()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec", ref func_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec, ref func_load_result_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec))
-            return default;
-        return func_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec(inst_ptr);
-    }
+	public long GetTimeFillingBuffersInstancesPhysicsUsec()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec", ref func_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec, ref func_load_result_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec))
+			return default;
+		return func_DebugDraw3DStats_get_time_filling_buffers_instances_physics_usec(inst_ptr);
+	}
 
-    public void SetTimeFillingBuffersInstancesPhysicsUsec(long val)
-    {
+	public void SetTimeFillingBuffersInstancesPhysicsUsec(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec", ref func_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec, ref func_load_result_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec))
-                return;
-            func_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec", ref func_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec, ref func_load_result_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec))
+				return;
+			func_DebugDraw3DStats_set_time_filling_buffers_instances_physics_usec(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTimeFillingBuffersLinesPhysicsUsec()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec", ref func_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec, ref func_load_result_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec))
-            return default;
-        return func_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec(inst_ptr);
-    }
+	public long GetTimeFillingBuffersLinesPhysicsUsec()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec", ref func_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec, ref func_load_result_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec))
+			return default;
+		return func_DebugDraw3DStats_get_time_filling_buffers_lines_physics_usec(inst_ptr);
+	}
 
-    public void SetTimeFillingBuffersLinesPhysicsUsec(long val)
-    {
+	public void SetTimeFillingBuffersLinesPhysicsUsec(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec", ref func_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec, ref func_load_result_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec))
-                return;
-            func_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec", ref func_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec, ref func_load_result_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec))
+				return;
+			func_DebugDraw3DStats_set_time_filling_buffers_lines_physics_usec(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTotalTimeFillingBuffersUsec()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_total_time_filling_buffers_usec", ref func_DebugDraw3DStats_get_total_time_filling_buffers_usec, ref func_load_result_DebugDraw3DStats_get_total_time_filling_buffers_usec))
-            return default;
-        return func_DebugDraw3DStats_get_total_time_filling_buffers_usec(inst_ptr);
-    }
+	public long GetTotalTimeFillingBuffersUsec()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_total_time_filling_buffers_usec", ref func_DebugDraw3DStats_get_total_time_filling_buffers_usec, ref func_load_result_DebugDraw3DStats_get_total_time_filling_buffers_usec))
+			return default;
+		return func_DebugDraw3DStats_get_total_time_filling_buffers_usec(inst_ptr);
+	}
 
-    public void SetTotalTimeFillingBuffersUsec(long val)
-    {
+	public void SetTotalTimeFillingBuffersUsec(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_total_time_filling_buffers_usec", ref func_DebugDraw3DStats_set_total_time_filling_buffers_usec, ref func_load_result_DebugDraw3DStats_set_total_time_filling_buffers_usec))
-                return;
-            func_DebugDraw3DStats_set_total_time_filling_buffers_usec(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_total_time_filling_buffers_usec", ref func_DebugDraw3DStats_set_total_time_filling_buffers_usec, ref func_load_result_DebugDraw3DStats_set_total_time_filling_buffers_usec))
+				return;
+			func_DebugDraw3DStats_set_total_time_filling_buffers_usec(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTimeCullingInstancesUsec()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_culling_instances_usec", ref func_DebugDraw3DStats_get_time_culling_instances_usec, ref func_load_result_DebugDraw3DStats_get_time_culling_instances_usec))
-            return default;
-        return func_DebugDraw3DStats_get_time_culling_instances_usec(inst_ptr);
-    }
+	public long GetTimeCullingInstancesUsec()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_culling_instances_usec", ref func_DebugDraw3DStats_get_time_culling_instances_usec, ref func_load_result_DebugDraw3DStats_get_time_culling_instances_usec))
+			return default;
+		return func_DebugDraw3DStats_get_time_culling_instances_usec(inst_ptr);
+	}
 
-    public void SetTimeCullingInstancesUsec(long val)
-    {
+	public void SetTimeCullingInstancesUsec(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_culling_instances_usec", ref func_DebugDraw3DStats_set_time_culling_instances_usec, ref func_load_result_DebugDraw3DStats_set_time_culling_instances_usec))
-                return;
-            func_DebugDraw3DStats_set_time_culling_instances_usec(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_culling_instances_usec", ref func_DebugDraw3DStats_set_time_culling_instances_usec, ref func_load_result_DebugDraw3DStats_set_time_culling_instances_usec))
+				return;
+			func_DebugDraw3DStats_set_time_culling_instances_usec(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTimeCullingLinesUsec()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_culling_lines_usec", ref func_DebugDraw3DStats_get_time_culling_lines_usec, ref func_load_result_DebugDraw3DStats_get_time_culling_lines_usec))
-            return default;
-        return func_DebugDraw3DStats_get_time_culling_lines_usec(inst_ptr);
-    }
+	public long GetTimeCullingLinesUsec()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_time_culling_lines_usec", ref func_DebugDraw3DStats_get_time_culling_lines_usec, ref func_load_result_DebugDraw3DStats_get_time_culling_lines_usec))
+			return default;
+		return func_DebugDraw3DStats_get_time_culling_lines_usec(inst_ptr);
+	}
 
-    public void SetTimeCullingLinesUsec(long val)
-    {
+	public void SetTimeCullingLinesUsec(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_culling_lines_usec", ref func_DebugDraw3DStats_set_time_culling_lines_usec, ref func_load_result_DebugDraw3DStats_set_time_culling_lines_usec))
-                return;
-            func_DebugDraw3DStats_set_time_culling_lines_usec(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_time_culling_lines_usec", ref func_DebugDraw3DStats_set_time_culling_lines_usec, ref func_load_result_DebugDraw3DStats_set_time_culling_lines_usec))
+				return;
+			func_DebugDraw3DStats_set_time_culling_lines_usec(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTotalTimeCullingUsec()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_total_time_culling_usec", ref func_DebugDraw3DStats_get_total_time_culling_usec, ref func_load_result_DebugDraw3DStats_get_total_time_culling_usec))
-            return default;
-        return func_DebugDraw3DStats_get_total_time_culling_usec(inst_ptr);
-    }
+	public long GetTotalTimeCullingUsec()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_total_time_culling_usec", ref func_DebugDraw3DStats_get_total_time_culling_usec, ref func_load_result_DebugDraw3DStats_get_total_time_culling_usec))
+			return default;
+		return func_DebugDraw3DStats_get_total_time_culling_usec(inst_ptr);
+	}
 
-    public void SetTotalTimeCullingUsec(long val)
-    {
+	public void SetTotalTimeCullingUsec(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_total_time_culling_usec", ref func_DebugDraw3DStats_set_total_time_culling_usec, ref func_load_result_DebugDraw3DStats_set_total_time_culling_usec))
-                return;
-            func_DebugDraw3DStats_set_total_time_culling_usec(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_total_time_culling_usec", ref func_DebugDraw3DStats_set_total_time_culling_usec, ref func_load_result_DebugDraw3DStats_set_total_time_culling_usec))
+				return;
+			func_DebugDraw3DStats_set_total_time_culling_usec(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetTotalTimeSpentUsec()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_total_time_spent_usec", ref func_DebugDraw3DStats_get_total_time_spent_usec, ref func_load_result_DebugDraw3DStats_get_total_time_spent_usec))
-            return default;
-        return func_DebugDraw3DStats_get_total_time_spent_usec(inst_ptr);
-    }
+	public long GetTotalTimeSpentUsec()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_total_time_spent_usec", ref func_DebugDraw3DStats_get_total_time_spent_usec, ref func_load_result_DebugDraw3DStats_get_total_time_spent_usec))
+			return default;
+		return func_DebugDraw3DStats_get_total_time_spent_usec(inst_ptr);
+	}
 
-    public void SetTotalTimeSpentUsec(long val)
-    {
+	public void SetTotalTimeSpentUsec(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_total_time_spent_usec", ref func_DebugDraw3DStats_set_total_time_spent_usec, ref func_load_result_DebugDraw3DStats_set_total_time_spent_usec))
-                return;
-            func_DebugDraw3DStats_set_total_time_spent_usec(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_total_time_spent_usec", ref func_DebugDraw3DStats_set_total_time_spent_usec, ref func_load_result_DebugDraw3DStats_set_total_time_spent_usec))
+				return;
+			func_DebugDraw3DStats_set_total_time_spent_usec(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetCreatedScopedConfigs()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_created_scoped_configs", ref func_DebugDraw3DStats_get_created_scoped_configs, ref func_load_result_DebugDraw3DStats_get_created_scoped_configs))
-            return default;
-        return func_DebugDraw3DStats_get_created_scoped_configs(inst_ptr);
-    }
+	public long GetCreatedScopedConfigs()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_created_scoped_configs", ref func_DebugDraw3DStats_get_created_scoped_configs, ref func_load_result_DebugDraw3DStats_get_created_scoped_configs))
+			return default;
+		return func_DebugDraw3DStats_get_created_scoped_configs(inst_ptr);
+	}
 
-    public void SetCreatedScopedConfigs(long val)
-    {
+	public void SetCreatedScopedConfigs(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_created_scoped_configs", ref func_DebugDraw3DStats_set_created_scoped_configs, ref func_load_result_DebugDraw3DStats_set_created_scoped_configs))
-                return;
-            func_DebugDraw3DStats_set_created_scoped_configs(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_created_scoped_configs", ref func_DebugDraw3DStats_set_created_scoped_configs, ref func_load_result_DebugDraw3DStats_set_created_scoped_configs))
+				return;
+			func_DebugDraw3DStats_set_created_scoped_configs(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetOrphanScopedConfigs()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_orphan_scoped_configs", ref func_DebugDraw3DStats_get_orphan_scoped_configs, ref func_load_result_DebugDraw3DStats_get_orphan_scoped_configs))
-            return default;
-        return func_DebugDraw3DStats_get_orphan_scoped_configs(inst_ptr);
-    }
+	public long GetOrphanScopedConfigs()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_orphan_scoped_configs", ref func_DebugDraw3DStats_get_orphan_scoped_configs, ref func_load_result_DebugDraw3DStats_get_orphan_scoped_configs))
+			return default;
+		return func_DebugDraw3DStats_get_orphan_scoped_configs(inst_ptr);
+	}
 
-    public void SetOrphanScopedConfigs(long val)
-    {
+	public void SetOrphanScopedConfigs(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_orphan_scoped_configs", ref func_DebugDraw3DStats_set_orphan_scoped_configs, ref func_load_result_DebugDraw3DStats_set_orphan_scoped_configs))
-                return;
-            func_DebugDraw3DStats_set_orphan_scoped_configs(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_orphan_scoped_configs", ref func_DebugDraw3DStats_set_orphan_scoped_configs, ref func_load_result_DebugDraw3DStats_set_orphan_scoped_configs))
+				return;
+			func_DebugDraw3DStats_set_orphan_scoped_configs(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetNodesLabel3dVisible()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_nodes_label3d_visible", ref func_DebugDraw3DStats_get_nodes_label3d_visible, ref func_load_result_DebugDraw3DStats_get_nodes_label3d_visible))
-            return default;
-        return func_DebugDraw3DStats_get_nodes_label3d_visible(inst_ptr);
-    }
+	public long GetNodesLabel3dVisible()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_nodes_label3d_visible", ref func_DebugDraw3DStats_get_nodes_label3d_visible, ref func_load_result_DebugDraw3DStats_get_nodes_label3d_visible))
+			return default;
+		return func_DebugDraw3DStats_get_nodes_label3d_visible(inst_ptr);
+	}
 
-    public void SetNodesLabel3dVisible(long val)
-    {
+	public void SetNodesLabel3dVisible(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_nodes_label3d_visible", ref func_DebugDraw3DStats_set_nodes_label3d_visible, ref func_load_result_DebugDraw3DStats_set_nodes_label3d_visible))
-                return;
-            func_DebugDraw3DStats_set_nodes_label3d_visible(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_nodes_label3d_visible", ref func_DebugDraw3DStats_set_nodes_label3d_visible, ref func_load_result_DebugDraw3DStats_set_nodes_label3d_visible))
+				return;
+			func_DebugDraw3DStats_set_nodes_label3d_visible(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetNodesLabel3dVisiblePhysics()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_nodes_label3d_visible_physics", ref func_DebugDraw3DStats_get_nodes_label3d_visible_physics, ref func_load_result_DebugDraw3DStats_get_nodes_label3d_visible_physics))
-            return default;
-        return func_DebugDraw3DStats_get_nodes_label3d_visible_physics(inst_ptr);
-    }
+	public long GetNodesLabel3dVisiblePhysics()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_nodes_label3d_visible_physics", ref func_DebugDraw3DStats_get_nodes_label3d_visible_physics, ref func_load_result_DebugDraw3DStats_get_nodes_label3d_visible_physics))
+			return default;
+		return func_DebugDraw3DStats_get_nodes_label3d_visible_physics(inst_ptr);
+	}
 
-    public void SetNodesLabel3dVisiblePhysics(long val)
-    {
+	public void SetNodesLabel3dVisiblePhysics(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_nodes_label3d_visible_physics", ref func_DebugDraw3DStats_set_nodes_label3d_visible_physics, ref func_load_result_DebugDraw3DStats_set_nodes_label3d_visible_physics))
-                return;
-            func_DebugDraw3DStats_set_nodes_label3d_visible_physics(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_nodes_label3d_visible_physics", ref func_DebugDraw3DStats_set_nodes_label3d_visible_physics, ref func_load_result_DebugDraw3DStats_set_nodes_label3d_visible_physics))
+				return;
+			func_DebugDraw3DStats_set_nodes_label3d_visible_physics(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetNodesLabel3dExists()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_nodes_label3d_exists", ref func_DebugDraw3DStats_get_nodes_label3d_exists, ref func_load_result_DebugDraw3DStats_get_nodes_label3d_exists))
-            return default;
-        return func_DebugDraw3DStats_get_nodes_label3d_exists(inst_ptr);
-    }
+	public long GetNodesLabel3dExists()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_nodes_label3d_exists", ref func_DebugDraw3DStats_get_nodes_label3d_exists, ref func_load_result_DebugDraw3DStats_get_nodes_label3d_exists))
+			return default;
+		return func_DebugDraw3DStats_get_nodes_label3d_exists(inst_ptr);
+	}
 
-    public void SetNodesLabel3dExists(long val)
-    {
+	public void SetNodesLabel3dExists(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_nodes_label3d_exists", ref func_DebugDraw3DStats_set_nodes_label3d_exists, ref func_load_result_DebugDraw3DStats_set_nodes_label3d_exists))
-                return;
-            func_DebugDraw3DStats_set_nodes_label3d_exists(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_nodes_label3d_exists", ref func_DebugDraw3DStats_set_nodes_label3d_exists, ref func_load_result_DebugDraw3DStats_set_nodes_label3d_exists))
+				return;
+			func_DebugDraw3DStats_set_nodes_label3d_exists(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetNodesLabel3dExistsPhysics()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_nodes_label3d_exists_physics", ref func_DebugDraw3DStats_get_nodes_label3d_exists_physics, ref func_load_result_DebugDraw3DStats_get_nodes_label3d_exists_physics))
-            return default;
-        return func_DebugDraw3DStats_get_nodes_label3d_exists_physics(inst_ptr);
-    }
+	public long GetNodesLabel3dExistsPhysics()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_nodes_label3d_exists_physics", ref func_DebugDraw3DStats_get_nodes_label3d_exists_physics, ref func_load_result_DebugDraw3DStats_get_nodes_label3d_exists_physics))
+			return default;
+		return func_DebugDraw3DStats_get_nodes_label3d_exists_physics(inst_ptr);
+	}
 
-    public void SetNodesLabel3dExistsPhysics(long val)
-    {
+	public void SetNodesLabel3dExistsPhysics(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_nodes_label3d_exists_physics", ref func_DebugDraw3DStats_set_nodes_label3d_exists_physics, ref func_load_result_DebugDraw3DStats_set_nodes_label3d_exists_physics))
-                return;
-            func_DebugDraw3DStats_set_nodes_label3d_exists_physics(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_nodes_label3d_exists_physics", ref func_DebugDraw3DStats_set_nodes_label3d_exists_physics, ref func_load_result_DebugDraw3DStats_set_nodes_label3d_exists_physics))
+				return;
+			func_DebugDraw3DStats_set_nodes_label3d_exists_physics(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    public long GetNodesLabel3dExistsTotal()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_nodes_label3d_exists_total", ref func_DebugDraw3DStats_get_nodes_label3d_exists_total, ref func_load_result_DebugDraw3DStats_get_nodes_label3d_exists_total))
-            return default;
-        return func_DebugDraw3DStats_get_nodes_label3d_exists_total(inst_ptr);
-    }
+	public long GetNodesLabel3dExistsTotal()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_get_nodes_label3d_exists_total", ref func_DebugDraw3DStats_get_nodes_label3d_exists_total, ref func_load_result_DebugDraw3DStats_get_nodes_label3d_exists_total))
+			return default;
+		return func_DebugDraw3DStats_get_nodes_label3d_exists_total(inst_ptr);
+	}
 
-    public void SetNodesLabel3dExistsTotal(long val)
-    {
+	public void SetNodesLabel3dExistsTotal(long val)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_nodes_label3d_exists_total", ref func_DebugDraw3DStats_set_nodes_label3d_exists_total, ref func_load_result_DebugDraw3DStats_set_nodes_label3d_exists_total))
-                return;
-            func_DebugDraw3DStats_set_nodes_label3d_exists_total(inst_ptr, val);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_set_nodes_label3d_exists_total", ref func_DebugDraw3DStats_set_nodes_label3d_exists_total, ref func_load_result_DebugDraw3DStats_set_nodes_label3d_exists_total))
+				return;
+			func_DebugDraw3DStats_set_nodes_label3d_exists_total(inst_ptr, val);
 #endif
-        }
-    }
+		}
+	}
 
-    private static IntPtr Create()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_create", ref func_DebugDraw3DStats_create, ref func_load_result_DebugDraw3DStats_create))
-            return IntPtr.Zero;
-        return func_DebugDraw3DStats_create();
-    }
+	private static IntPtr Create()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_create", ref func_DebugDraw3DStats_create, ref func_load_result_DebugDraw3DStats_create))
+			return IntPtr.Zero;
+		return func_DebugDraw3DStats_create();
+	}
 
-    private static IntPtr CreateNullptr()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_create_nullptr", ref func_DebugDraw3DStats_create_nullptr, ref func_load_result_DebugDraw3DStats_create_nullptr))
-            return IntPtr.Zero;
-        return func_DebugDraw3DStats_create_nullptr();
-    }
+	private static IntPtr CreateNullptr()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_create_nullptr", ref func_DebugDraw3DStats_create_nullptr, ref func_load_result_DebugDraw3DStats_create_nullptr))
+			return IntPtr.Zero;
+		return func_DebugDraw3DStats_create_nullptr();
+	}
 
-    private static void Destroy(IntPtr inst_ptr)
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_destroy", ref func_DebugDraw3DStats_destroy, ref func_load_result_DebugDraw3DStats_destroy))
-            return;
-        func_DebugDraw3DStats_destroy(inst_ptr);
-    }
+	private static void Destroy(IntPtr inst_ptr)
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDraw3DStats_destroy", ref func_DebugDraw3DStats_destroy, ref func_load_result_DebugDraw3DStats_destroy))
+			return;
+		func_DebugDraw3DStats_destroy(inst_ptr);
+	}
 
 }; // class DebugDraw3DStats
 
@@ -3814,62 +3814,62 @@ internal class DebugDraw3DStats : IDisposable
 /// </summary>
 internal static class DebugDrawManager
 {
-    /// <summary>
-    /// Set whether to display 2D and 3D debug graphics
-    /// </summary>
-    public static bool DebugEnabled { get => IsDebugEnabled(); set => SetDebugEnabled(value); }
+	/// <summary>
+	/// Set whether to display 2D and 3D debug graphics
+	/// </summary>
+	public static bool DebugEnabled { get => IsDebugEnabled(); set => SetDebugEnabled(value); }
 
 
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDrawManager_clear_all();
-    static dlgt_DebugDrawManager_clear_all func_DebugDrawManager_clear_all; static DD3DFuncLoadingResult func_load_result_DebugDrawManager_clear_all;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDrawManager_set_debug_enabled(bool value);
-    static dlgt_DebugDrawManager_set_debug_enabled func_DebugDrawManager_set_debug_enabled; static DD3DFuncLoadingResult func_load_result_DebugDrawManager_set_debug_enabled;
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate bool dlgt_DebugDrawManager_is_debug_enabled();
-    static dlgt_DebugDrawManager_is_debug_enabled func_DebugDrawManager_is_debug_enabled; static DD3DFuncLoadingResult func_load_result_DebugDrawManager_is_debug_enabled;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDrawManager_clear_all();
+	static dlgt_DebugDrawManager_clear_all func_DebugDrawManager_clear_all; static DD3DFuncLoadingResult func_load_result_DebugDrawManager_clear_all;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void dlgt_DebugDrawManager_set_debug_enabled(bool value);
+	static dlgt_DebugDrawManager_set_debug_enabled func_DebugDrawManager_set_debug_enabled; static DD3DFuncLoadingResult func_load_result_DebugDrawManager_set_debug_enabled;
+	[UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate bool dlgt_DebugDrawManager_is_debug_enabled();
+	static dlgt_DebugDrawManager_is_debug_enabled func_DebugDrawManager_is_debug_enabled; static DD3DFuncLoadingResult func_load_result_DebugDrawManager_is_debug_enabled;
 
-    /// <summary>
-    /// Clear all 2D and 3D geometry
-    /// </summary>
-    public static void ClearAll()
-    {
+	/// <summary>
+	/// Clear all 2D and 3D geometry
+	/// </summary>
+	public static void ClearAll()
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDrawManager_clear_all", ref func_DebugDrawManager_clear_all, ref func_load_result_DebugDrawManager_clear_all))
-                return;
-            func_DebugDrawManager_clear_all();
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDrawManager_clear_all", ref func_DebugDrawManager_clear_all, ref func_load_result_DebugDrawManager_clear_all))
+				return;
+			func_DebugDrawManager_clear_all();
 #endif
-        }
-    }
+		}
+	}
 
-    /// <summary>
-    /// Set whether to display 2D and 3D debug graphics
-    /// </summary>
-    public static void SetDebugEnabled(bool value)
-    {
+	/// <summary>
+	/// Set whether to display 2D and 3D debug graphics
+	/// </summary>
+	public static void SetDebugEnabled(bool value)
+	{
 #if _DD3D_RUNTIME_CHECK_ENABLED
-        if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
+		if (InternalDD3DApiLoaderUtils_.IsCallEnabled)
 #endif
-        {
+		{
 #if _DD3D_COMPILETIME_CHECK_ENABLED
-            if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDrawManager_set_debug_enabled", ref func_DebugDrawManager_set_debug_enabled, ref func_load_result_DebugDrawManager_set_debug_enabled))
-                return;
-            func_DebugDrawManager_set_debug_enabled(value);
+			if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDrawManager_set_debug_enabled", ref func_DebugDrawManager_set_debug_enabled, ref func_load_result_DebugDrawManager_set_debug_enabled))
+				return;
+			func_DebugDrawManager_set_debug_enabled(value);
 #endif
-        }
-    }
+		}
+	}
 
-    /// <summary>
-    /// Whether debug 2D and 3D graphics are disabled
-    /// </summary>
-    public static bool IsDebugEnabled()
-    {
-        if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDrawManager_is_debug_enabled", ref func_DebugDrawManager_is_debug_enabled, ref func_load_result_DebugDrawManager_is_debug_enabled))
-            return default;
-        return func_DebugDrawManager_is_debug_enabled();
-    }
+	/// <summary>
+	/// Whether debug 2D and 3D graphics are disabled
+	/// </summary>
+	public static bool IsDebugEnabled()
+	{
+		if (!InternalDD3DApiLoaderUtils_.LoadFunction("DebugDrawManager_is_debug_enabled", ref func_DebugDrawManager_is_debug_enabled, ref func_load_result_DebugDrawManager_is_debug_enabled))
+			return default;
+		return func_DebugDrawManager_is_debug_enabled();
+	}
 
 } // class DebugDrawManager
 
