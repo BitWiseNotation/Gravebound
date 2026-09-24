@@ -8,18 +8,22 @@ public partial class TestHarness : Node
 		CombatSystem.Load();
 
 		EnemyData cryptRatData = GD.Load<EnemyData>("res://scripts/resources/resources_data/enemies/CryptRat.tres");
-		Character attacker = cryptRatData.CreateCharacter();
+		Character enemy = cryptRatData.CreateCharacter();
+		Character player = new Character();
 
-		Character target = new Character();
+		TurnManager turnManager = new TurnManager();
+		turnManager.AddCharacter(player);
+		turnManager.AddCharacter(enemy);
 
 		Skill testSkill = GD.Load<Skill>("res://scripts/resources/resources_data/skills/TestStrike.tres");
 
-		GD.Print("Attacker: " + cryptRatData.EnemyName + ", Health: " + attacker.Health);
-		GD.Print("Target Health before: " + target.Health);
+		for (int i = 0; i < 4; i++)
+		{
+			Character current = turnManager.GetCurrentCharacter();
+			GD.Print("Turn " + i + ": Health = " + current.Health);
 
-		CombatSystem.Instance.UseSkill(attacker, testSkill, target);
-
-		GD.Print("Target Health after: " + target.Health);
+			turnManager.AdvanceTurn();
+		}
 	}
 
 	public override void _Process(double delta)
