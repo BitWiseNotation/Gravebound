@@ -5,11 +5,14 @@ public partial class CombatUI : Control
 {
 	private Character player;
 	private Character enemy;
-	private Skill testSkill;
+	private TurnManager turnManager;
 	private Label playerHealthLabel;
 	private Label enemyHealthLabel;
-	private Button attackButton;
-	private TurnManager turnManager;
+	private Label selectionLabel;
+	private Label turnLabel;
+
+	private Zone selectedZone;
+	private ActionType? selectedAction;
 
 	public override void _Ready()
 	{
@@ -17,70 +20,116 @@ public partial class CombatUI : Control
 
 		EnemyData cryptRatData = GD.Load<EnemyData>("res://scripts/resources/resources_data/enemies/CryptRat.tres");
 		enemy = cryptRatData.CreateCharacter();
+
 		player = new Character();
-		player.Speed = 11;
-		
+		player.Speed = 12;
+		player.AvailableZones.Add(GD.Load<Zone>("res://scripts/resources/resources_data/zones/player/Legs.tres"));
+		player.AvailableZones.Add(GD.Load<Zone>("res://scripts/resources/resources_data/zones/player/Torso.tres"));
+		player.AvailableZones.Add(GD.Load<Zone>("res://scripts/resources/resources_data/zones/player/Arms.tres"));
+		player.AvailableZones.Add(GD.Load<Zone>("res://scripts/resources/resources_data/zones/player/Head.tres"));
+
 		turnManager = new TurnManager();
 		turnManager.AddCharacter(player);
 		turnManager.AddCharacter(enemy);
 		turnManager.SortBySpeed();
 
-		testSkill = GD.Load<Skill>("res://scripts/resources/resources_data/skills/TestStrike.tres");
-
 		playerHealthLabel = GetNode<Label>("Label");
 		enemyHealthLabel = GetNode<Label>("Label2");
-		attackButton = GetNode<Button>("Button");
+		selectionLabel = GetNode<Label>("SelectionLabel");
+		turnLabel = GetNode<Label>("TurnLabel");
 
-		attackButton.Pressed += OnAttackPressed;
+		GetNode<Button>("LegsButton").Pressed += () => SelectZone(player.AvailableZones[0]);
+		GetNode<Button>("TorsoButton").Pressed += () => SelectZone(player.AvailableZones[1]);
+		GetNode<Button>("ArmsButton").Pressed += () => SelectZone(player.AvailableZones[2]);
+		GetNode<Button>("HeadButton").Pressed += () => SelectZone(player.AvailableZones[3]);
+
+		GetNode<Button>("AttackButton2").Pressed += () => SelectAction(ActionType.Attack);
+		GetNode<Button>("ParryButton").Pressed += () => SelectAction(ActionType.Parry);
+		GetNode<Button>("DefendButton").Pressed += () => SelectAction(ActionType.Defend);
+		GetNode<Button>("DodgeButton").Pressed += () => SelectAction(ActionType.Dodge);
+
+		GetNode<Button>("ConfirmButton").Pressed += OnConfirmPressed;
 
 		UpdateLabels();
-		CheckWhoseTurn();
+		UpdateSelectionLabel();
+		UpdateTurnLabel();
 	}
 
-	private void OnAttackPressed()
+	private void SelectZone(Zone zone)
 	{
-		CombatSystem.Instance.UseSkill(player, testSkill, enemy);
+		selectedZone = zone;
+		UpdateSelectionLabel();
+	}
+
+	private void SelectAction(ActionType action)
+	{
+		selectedAction = action;
+		UpdateSelectionLabel();
+	}
+
+	private void UpdateSelectionLabel()
+	{
+		string zoneText = selectedZone != null ? selectedZone.ZoneName : "none";
+		string actionText = selectedAction != null ? selectedAction.ToString() : "none";
+		selectionLabel.Text = "Selected: " + zoneText + " + " + actionText;
+	}
+
+	private void UpdateTurnLabel()
+	{
+		Character current = turnManager.GetCurrentCharacter();
+		turnLabel.Text = "Turn: " + (current == player ? "Player" : "Enemy");
+	}
+
+	private void OnConfirmPressed()
+	{
+		if (selectedZone == null || selectedAction == null)
+		{
+			selectionLabel.Text = "Pick a zone AND an action first!";
+			return;
+		}
+
+		Skill playerSkill = GD.Load<Skill>("res://scripts/resources/resources_data/skills/TestStrike.tres");
+		Skill enemySkill = GD.Load<Skill>("res://scripts/resources/resources_data/enemy_skills/Bite.tres");
+
+		PendingAction playerAction = new PendingAction();
+		playerAction.Actor = player;
+		playerAction.TargetZone = selectedZone;
+		playerAction.Type = selectedAction.Value;
+		playerAction.UsedSkill = playerSkill;
+
+		Zone enemyZone = enemy.AvailableZones[GD.RandRange(0, enemy.AvailableZones.Count - 1)];
+		PendingAction enemyAction = new PendingAction();
+		enemyAction.Actor = enemy;
+		enemyAction.TargetZone = enemyZone;
+		enemyAction.Type = ActionType.Attack;
+		enemyAction.UsedSkill = enemySkill;
+
+		if (selectedAction.Value == ActionType.Attack)
+		{
+			CombatSystem.Instance.ResolveExchange(playerAction, enemyAction);
+		}
+		else
+		{
+			CombatSystem.Instance.ResolveExchange(enemyAction, playerAction);
+		}
+
 		UpdateLabels();
+
+		selectedZone = null;
+		selectedAction = null;
+		UpdateSelectionLabel();
+
+		turnManager.AdvanceTurn();
+		UpdateTurnLabel();
 
 		if (enemy.IsDead())
 		{
 			enemyHealthLabel.Text = "Enemy defeated!";
-			attackButton.Disabled = true;
-			return;
 		}
-		turnManager.AdvanceTurn();
-		CheckWhoseTurn();
-	}
-	
-	private void CheckWhoseTurn()
-	{
-		Character current = turnManager.GetCurrentCharacter();
-		
-		if (current == player)
-		{
-			attackButton.Disabled = false;
-		}
-		else
-		{
-			attackButton.Disabled = true;
-			EnemyTurn();
-		}
-	}
-	
-	private void EnemyTurn()
-	{
-		CombatSystem.Instance.UseSkill(enemy, testSkill, player);
-		UpdateLabels();
-		
 		if (player.IsDead())
 		{
-			playerHealthLabel.Text = "You are defeated....";
-			attackButton.Disabled = true;
-			return;
+			playerHealthLabel.Text = "You were defeated...";
 		}
-		
-		turnManager.AdvanceTurn();
-		CheckWhoseTurn();
 	}
 
 	private void UpdateLabels()

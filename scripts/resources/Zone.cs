@@ -2,6 +2,7 @@ using Godot;
 using System;
 using Godot.Collections;
 
+[GlobalClass]
 public partial class Zone : Resource
 {
 	[Export]

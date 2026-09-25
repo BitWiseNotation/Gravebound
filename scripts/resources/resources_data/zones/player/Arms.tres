@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Zone" format=3 uid="uid://cnbmmp77l0e1j"]
+
+[ext_resource type="Script" uid="uid://dk4hygfnxl3s5" path="res://scripts/resources/Zone.cs" id="1_54t0f"]
+
+[resource]
+script = ExtResource("1_54t0f")
+ZoneName = "Arms"
+Position = 2
+Tags = Array[String](["Hand"])
+metadata/_custom_type_script = "uid://dk4hygfnxl3s5"
