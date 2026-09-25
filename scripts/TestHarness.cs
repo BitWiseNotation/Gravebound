@@ -7,59 +7,42 @@ public partial class TestHarness : Node
 	{
 		CombatSystem.Load();
 
-		Character player = new Character();
-		player.Accuracy = 10;
-		player.Evasion = 15;
-
-		Character enemy = new Character();
-		enemy.Accuracy = 12;
-		enemy.Evasion = 8;
-
 		Zone headZone = new Zone();
 		headZone.ZoneName = "Head";
 
-		Zone legZone = new Zone();
-		legZone.ZoneName = "Leg";
+		Skill strongAttack = new Skill();
+		strongAttack.SkillName = "Heavy Strike";
+		strongAttack.Damage = 20;
+		strongAttack.ClashPower = 15;
 
-		Skill testSkill = GD.Load<Skill>("res://scripts/resources/resources_data/skills/TestStrike.tres");
+		Skill weakParry = new Skill();
+		weakParry.SkillName = "Weak Parry";
+		weakParry.ClashPower = 5;
 
-		// Test 1: Enemy attacks Head, player tries to Dodge Head (correct guess)
-		PendingAction enemyAttack = new PendingAction();
-		enemyAttack.Actor = enemy;
-		enemyAttack.TargetZone = headZone;
-		enemyAttack.Type = ActionType.Attack;
-		enemyAttack.UsedSkill = testSkill;
+		Character attacker = new Character();
+		Character defender = new Character();
+		defender.EquippedWeapon = new Weapon();
 
-		PendingAction playerDodge = new PendingAction();
-		playerDodge.Actor = player;
-		playerDodge.TargetZone = headZone;
-		playerDodge.Type = ActionType.Dodge;
+		GD.Print("--- Clash test: defender loses 3 clashes in a row ---");
 
-		GD.Print("--- Test 1: Correct dodge guess ---");
-		GD.Print("Player Health before: " + player.Health);
-		CombatSystem.Instance.ResolveExchange(enemyAttack, playerDodge);
-		GD.Print("Player Health after: " + player.Health);
+		for (int i = 1; i <= 3; i++)
+		{
+			PendingAction attackAction = new PendingAction();
+			attackAction.Actor = attacker;
+			attackAction.TargetZone = headZone;
+			attackAction.Type = ActionType.Attack;
+			attackAction.UsedSkill = strongAttack;
 
-		// Test 2: Enemy attacks Head, player Dodges Leg (wrong guess)
-		Character player2 = new Character();
-		player2.Accuracy = 10;
-		player2.Evasion = 15;
+			PendingAction parryAction = new PendingAction();
+			parryAction.Actor = defender;
+			parryAction.TargetZone = headZone;
+			parryAction.Type = ActionType.Parry;
+			parryAction.UsedSkill = weakParry;
 
-		PendingAction playerWrongDodge = new PendingAction();
-		playerWrongDodge.Actor = player2;
-		playerWrongDodge.TargetZone = legZone;
-		playerWrongDodge.Type = ActionType.Dodge;
-
-		PendingAction enemyAttack2 = new PendingAction();
-		enemyAttack2.Actor = enemy;
-		enemyAttack2.TargetZone = headZone;
-		enemyAttack2.Type = ActionType.Attack;
-		enemyAttack2.UsedSkill = testSkill;
-
-		GD.Print("--- Test 2: Wrong dodge guess ---");
-		GD.Print("Player2 Health before: " + player2.Health);
-		CombatSystem.Instance.ResolveExchange(enemyAttack2, playerWrongDodge);
-		GD.Print("Player2 Health after: " + player2.Health);
+			GD.Print("Clash " + i + " — Health before: " + defender.Health + ", Losses before: " + defender.ConsecutiveClashLosses);
+			CombatSystem.Instance.ResolveExchange(attackAction, parryAction);
+			GD.Print("Clash " + i + " — Health after: " + defender.Health + ", Losses after: " + defender.ConsecutiveClashLosses + ", Weapon: " + (defender.EquippedWeapon == null ? "SHATTERED" : "intact"));
+		}
 	}
 
 	public override void _Process(double delta)
