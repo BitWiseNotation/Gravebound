@@ -6,6 +6,9 @@ public class Character
 {
 	public int Health = 100;
 	public int Corruption = 0;
+	public int Speed = 10;
+	
+	public Dictionary<BodyZone, bool> DisabledZones =  new Dictionary<BodyZone, bool>();
 
 	public event Action<int> OnDamageTaken;
 	public event Action OnDeath;
@@ -40,5 +43,11 @@ public class Character
 	{
 		ActiveEffects.Add(effect);
 		OnStatusApplied?.Invoke(effect);
+	}
+	
+	// this is just a helper method for later developmetns 
+	public bool IsZoneDisabled(BodyZone zone)
+	{
+		return DisabledZones.ContainsKey(zone) && DisabledZones[zone];
 	}
 }

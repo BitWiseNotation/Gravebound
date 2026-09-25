@@ -7,6 +7,7 @@
 script = ExtResource("1_cervf")
 EnemyName = "Bone Cultist"
 Health = 50
-BaseDamage = 8
+BaseDamage = 12
+Speed = 7
 AvailableSkills = Array[Object]([ExtResource("1_expsi")])
 metadata/_custom_type_script = "uid://blrg8ddql26y2"

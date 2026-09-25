@@ -9,6 +9,7 @@ public partial class CombatUI : Control
 	private Label playerHealthLabel;
 	private Label enemyHealthLabel;
 	private Button attackButton;
+	private TurnManager turnManager;
 
 	public override void _Ready()
 	{
@@ -17,6 +18,12 @@ public partial class CombatUI : Control
 		EnemyData cryptRatData = GD.Load<EnemyData>("res://scripts/resources/resources_data/enemies/CryptRat.tres");
 		enemy = cryptRatData.CreateCharacter();
 		player = new Character();
+		player.Speed = 11;
+		
+		turnManager = new TurnManager();
+		turnManager.AddCharacter(player);
+		turnManager.AddCharacter(enemy);
+		turnManager.SortBySpeed();
 
 		testSkill = GD.Load<Skill>("res://scripts/resources/resources_data/skills/TestStrike.tres");
 
@@ -27,6 +34,7 @@ public partial class CombatUI : Control
 		attackButton.Pressed += OnAttackPressed;
 
 		UpdateLabels();
+		CheckWhoseTurn();
 	}
 
 	private void OnAttackPressed()
@@ -38,7 +46,41 @@ public partial class CombatUI : Control
 		{
 			enemyHealthLabel.Text = "Enemy defeated!";
 			attackButton.Disabled = true;
+			return;
 		}
+		turnManager.AdvanceTurn();
+		CheckWhoseTurn();
+	}
+	
+	private void CheckWhoseTurn()
+	{
+		Character current = turnManager.GetCurrentCharacter();
+		
+		if (current == player)
+		{
+			attackButton.Disabled = false;
+		}
+		else
+		{
+			attackButton.Disabled = true;
+			EnemyTurn();
+		}
+	}
+	
+	private void EnemyTurn()
+	{
+		CombatSystem.Instance.UseSkill(enemy, testSkill, player);
+		UpdateLabels();
+		
+		if (player.IsDead())
+		{
+			playerHealthLabel.Text = "You are defeated....";
+			attackButton.Disabled = true;
+			return;
+		}
+		
+		turnManager.AdvanceTurn();
+		CheckWhoseTurn();
 	}
 
 	private void UpdateLabels()

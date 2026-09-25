@@ -8,5 +8,6 @@ script = ExtResource("1_ywjeb")
 EnemyName = "Crypt Rat"
 Health = 80
 BaseDamage = 5
+Speed = 15
 AvailableSkills = Array[Object]([ExtResource("1_dnkco")])
 metadata/_custom_type_script = "uid://blrg8ddql26y2"

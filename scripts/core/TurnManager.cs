@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
+
 public partial class TurnManager : Node
 {
 	List<Character> TurnOrder = new List<Character>();
@@ -10,6 +11,11 @@ public partial class TurnManager : Node
 	public void AddCharacter(Character character)
 	{
 		TurnOrder.Add(character);
+	}
+	
+	public void SortBySpeed()
+	{
+		TurnOrder.Sort((a,b)=> b.Speed.CompareTo(a.Speed));
 	}
 
 	public void AdvanceTurn()
