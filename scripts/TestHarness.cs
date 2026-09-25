@@ -7,28 +7,59 @@ public partial class TestHarness : Node
 	{
 		CombatSystem.Load();
 
-		EnemyData cryptRatData = GD.Load<EnemyData>("res://scripts/resources/resources_data/enemies/CryptRat.tres");
-		Character enemy = cryptRatData.CreateCharacter();
 		Character player = new Character();
+		player.Accuracy = 10;
+		player.Evasion = 15;
 
-		TurnManager turnManager = new TurnManager();
-		turnManager.AddCharacter(player);
-		turnManager.AddCharacter(enemy);
+		Character enemy = new Character();
+		enemy.Accuracy = 12;
+		enemy.Evasion = 8;
+
+		Zone headZone = new Zone();
+		headZone.ZoneName = "Head";
+
+		Zone legZone = new Zone();
+		legZone.ZoneName = "Leg";
 
 		Skill testSkill = GD.Load<Skill>("res://scripts/resources/resources_data/skills/TestStrike.tres");
 
-		for (int i = 0; i < 4; i++)
-		{
-			Character current = turnManager.GetCurrentCharacter();
-			Character other = (current == player) ? enemy : player;
+		// Test 1: Enemy attacks Head, player tries to Dodge Head (correct guess)
+		PendingAction enemyAttack = new PendingAction();
+		enemyAttack.Actor = enemy;
+		enemyAttack.TargetZone = headZone;
+		enemyAttack.Type = ActionType.Attack;
+		enemyAttack.UsedSkill = testSkill;
 
-			GD.Print("Turn " + i + ": " + (current == player ? "Player" : "Enemy") + " attacks!");
-			CombatSystem.Instance.UseSkill(current, testSkill, other);
+		PendingAction playerDodge = new PendingAction();
+		playerDodge.Actor = player;
+		playerDodge.TargetZone = headZone;
+		playerDodge.Type = ActionType.Dodge;
 
-			GD.Print("  Player Health: " + player.Health + " | Enemy Health: " + enemy.Health);
+		GD.Print("--- Test 1: Correct dodge guess ---");
+		GD.Print("Player Health before: " + player.Health);
+		CombatSystem.Instance.ResolveExchange(enemyAttack, playerDodge);
+		GD.Print("Player Health after: " + player.Health);
 
-			turnManager.AdvanceTurn();
-		}
+		// Test 2: Enemy attacks Head, player Dodges Leg (wrong guess)
+		Character player2 = new Character();
+		player2.Accuracy = 10;
+		player2.Evasion = 15;
+
+		PendingAction playerWrongDodge = new PendingAction();
+		playerWrongDodge.Actor = player2;
+		playerWrongDodge.TargetZone = legZone;
+		playerWrongDodge.Type = ActionType.Dodge;
+
+		PendingAction enemyAttack2 = new PendingAction();
+		enemyAttack2.Actor = enemy;
+		enemyAttack2.TargetZone = headZone;
+		enemyAttack2.Type = ActionType.Attack;
+		enemyAttack2.UsedSkill = testSkill;
+
+		GD.Print("--- Test 2: Wrong dodge guess ---");
+		GD.Print("Player2 Health before: " + player2.Health);
+		CombatSystem.Instance.ResolveExchange(enemyAttack2, playerWrongDodge);
+		GD.Print("Player2 Health after: " + player2.Health);
 	}
 
 	public override void _Process(double delta)

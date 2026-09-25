@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bkdys3k17kdm6"]
 
-[ext_resource type="Script" uid="uid://ddcbksp8mx104" path="res://CombatUI.cs" id="1_h3ybn"]
+[ext_resource type="Script" uid="uid://da0dbm0roeduq" path="res://scripts/TestHarness.cs" id="1_h3ybn"]
 
 [node name="Control" type="Control" unique_id=155798872]
 layout_mode = 3
