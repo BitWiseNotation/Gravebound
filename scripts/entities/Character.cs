@@ -8,8 +8,9 @@ public class Character
 	public int Corruption = 0;
 	public int Speed = 10;
 	
-	public Dictionary<BodyZone, bool> DisabledZones =  new Dictionary<BodyZone, bool>();
-
+	public List<Zone> AvailableZones = new List<Zone>();
+	public Dictionary<Zone, bool> DisabledZones = new Dictionary<Zone, bool>();
+	
 	public event Action<int> OnDamageTaken;
 	public event Action OnDeath;
 	public event Action<StatusEffect> OnStatusApplied;
@@ -46,7 +47,7 @@ public class Character
 	}
 	
 	// this is just a helper method for later developmetns 
-	public bool IsZoneDisabled(BodyZone zone)
+	public bool IsZoneDisabled(Zone zone)
 	{
 		return DisabledZones.ContainsKey(zone) && DisabledZones[zone];
 	}
