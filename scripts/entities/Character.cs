@@ -45,27 +45,6 @@ public class Character
 		}
 	}
 	
-	public float GetDodgeChance(bool zoneMatched, Character defender, Character attacker)
-	{
-		bool evasionWins = defender.Evasion > attacker.Accuracy;
-		
-		if (zoneMatched && evasionWins)
-		{
-			return 1.0f;    // 100% chacnes to dodge
-		}
-		else if(zoneMatched && !evasionWins)
-		{
-			return 0.20f;       //20% chances to dodge
-		}
-		else if (!zoneMatched && evasionWins)
-		{
-			return 0.30f;     // 30% chacne to dodge
-		}
-		else 
-		{
-			return 0.08f;
-		}
-	}
 
 	public void ApplyStatus(StatusEffect effect)
 	{

@@ -22,4 +22,95 @@ public class CombatSystem
 			target.ApplyStatus(skill.AppliedEffect);
 		}
 	}
+	public float GetDodgeChance(bool zoneMatched, Character defender, Character attacker)
+	{
+		bool evasionWins = defender.Evasion > attacker.Accuracy;
+		
+		if (zoneMatched && evasionWins)
+		{
+			return 1.0f;    // 100% chacnes to dodge
+		}
+		else if(zoneMatched && !evasionWins)
+		{
+			return 0.20f;       //20% chances to dodge
+		}
+		else if (!zoneMatched && evasionWins)
+		{
+			return 0.30f;     // 30% chacne to dodge
+		}
+		else 
+		{
+			return 0.08f;
+		}
+	}
+	
+	//basic odds roll method against the dodgechances to link all parts together 
+	// like matchZone, ClashPower, fallback(just a normal hit)
+	
+	public void ResolveExchange(PendingAction attackerAction, PendingAction defenderAction)
+	{
+		Character attacker = attackerAction.Actor;
+		Character defender = defenderAction.Actor;
+		Skill skill = attackerAction.UsedSkill;
+		
+		bool zoneMatched = attackerAction.TargetZone == defenderAction.TargetZone;
+		
+		//First, fire the "skill used" event, same as exiting useskill does
+		OnSkillUsed?.Invoke(attacker, skill, defender);
+		
+		if (defenderAction.Type == ActionType.Dodge)
+		{
+			float dodgeChance = GetDodgeChance(zoneMatched, defender, attacker);
+			float roll = (float)GD.RandRange(0.0,1.0);
+			
+			if (roll < dodgeChance)
+			{
+				// Dodge succeede , no damage
+				return;
+			}
+			else 
+			{
+				//dodge fails take the hit normally
+				defender.TakeDamage(skill.Damage);
+				if (skill.AppliedEffect != null)
+				{
+					defender.ApplyStatus(skill.AppliedEffect);
+				}
+			}
+		}
+		else if (defenderAction.Type == ActionType.Parry && zoneMatched)
+		{
+			// A clash - comapre raw power
+			if (skill.ClashPower > defenderAction.UsedSkill.ClashPower)
+			{
+				//defender loses the clash
+				defender.ConsecutiveClashLosses++;
+				if (defender.ConsecutiveClashLosses >=3)
+				{
+					defender.EquippedWeapon = null; // weapon shatters
+					defender.ConsecutiveClashLosses = 0;
+				}
+				defender.TakeDamage(skill.Damage);
+			}
+			else 
+			{
+				//Defender wins teh clash - no damage, reset their loss streak
+				defender.ConsecutiveClashLosses = 0;
+			}
+		}
+		else if( defenderAction.Type == ActionType.Defend && zoneMatched)
+		{
+			//clean block - no damage for now
+			return;
+		}
+		else 
+		{
+			// no defense matched -normal hit
+			defender.TakeDamage(skill.Damage);
+			if (skill.AppliedEffect !=null)
+			{
+				defender.ApplyStatus(skill.AppliedEffect);
+			}
+		}
+	}
 }
