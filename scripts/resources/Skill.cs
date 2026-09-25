@@ -23,4 +23,7 @@ public partial class Skill : Resource
 	
 	[Export]
 	public bool RequiresTwoHands = false;
+	
+	[Export]
+	public int ClashPower;
 }
