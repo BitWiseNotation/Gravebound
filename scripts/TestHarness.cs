@@ -10,39 +10,74 @@ public partial class TestHarness : Node
 		Zone headZone = new Zone();
 		headZone.ZoneName = "Head";
 
-		Skill strongAttack = new Skill();
-		strongAttack.SkillName = "Heavy Strike";
-		strongAttack.Damage = 20;
-		strongAttack.ClashPower = 15;
+		Zone legZone = new Zone();
+		legZone.ZoneName = "Leg";
 
-		Skill weakParry = new Skill();
-		weakParry.SkillName = "Weak Parry";
-		weakParry.ClashPower = 5;
+		Skill attackSkill = new Skill();
+		attackSkill.SkillName = "Strike";
+		attackSkill.Damage = 20;
+		attackSkill.ClashPower = 10;
 
-		Character attacker = new Character();
-		Character defender = new Character();
-		defender.EquippedWeapon = new Weapon();
+		Skill strongParry = new Skill();
+		strongParry.SkillName = "Strong Parry";
+		strongParry.ClashPower = 20;
 
-		GD.Print("--- Clash test: defender loses 3 clashes in a row ---");
+		// Test A: Defend, correct zone guess — should be a clean block
+		Character defenderA = new Character();
+		PendingAction attackA = new PendingAction();
+		attackA.Actor = new Character();
+		attackA.TargetZone = headZone;
+		attackA.Type = ActionType.Attack;
+		attackA.UsedSkill = attackSkill;
 
-		for (int i = 1; i <= 3; i++)
-		{
-			PendingAction attackAction = new PendingAction();
-			attackAction.Actor = attacker;
-			attackAction.TargetZone = headZone;
-			attackAction.Type = ActionType.Attack;
-			attackAction.UsedSkill = strongAttack;
+		PendingAction defendA = new PendingAction();
+		defendA.Actor = defenderA;
+		defendA.TargetZone = headZone;
+		defendA.Type = ActionType.Defend;
 
-			PendingAction parryAction = new PendingAction();
-			parryAction.Actor = defender;
-			parryAction.TargetZone = headZone;
-			parryAction.Type = ActionType.Parry;
-			parryAction.UsedSkill = weakParry;
+		GD.Print("--- Test A: Correct Defend guess (should be clean block) ---");
+		GD.Print("Health before: " + defenderA.Health);
+		CombatSystem.Instance.ResolveExchange(attackA, defendA);
+		GD.Print("Health after: " + defenderA.Health);
 
-			GD.Print("Clash " + i + " — Health before: " + defender.Health + ", Losses before: " + defender.ConsecutiveClashLosses);
-			CombatSystem.Instance.ResolveExchange(attackAction, parryAction);
-			GD.Print("Clash " + i + " — Health after: " + defender.Health + ", Losses after: " + defender.ConsecutiveClashLosses + ", Weapon: " + (defender.EquippedWeapon == null ? "SHATTERED" : "intact"));
-		}
+		// Test B: Defend, WRONG zone guess — should fall through to normal hit
+		Character defenderB = new Character();
+		PendingAction attackB = new PendingAction();
+		attackB.Actor = new Character();
+		attackB.TargetZone = headZone;
+		attackB.Type = ActionType.Attack;
+		attackB.UsedSkill = attackSkill;
+
+		PendingAction defendB = new PendingAction();
+		defendB.Actor = defenderB;
+		defendB.TargetZone = legZone;
+		defendB.Type = ActionType.Defend;
+
+		GD.Print("--- Test B: Wrong Defend guess (should take full damage) ---");
+		GD.Print("Health before: " + defenderB.Health);
+		CombatSystem.Instance.ResolveExchange(attackB, defendB);
+		GD.Print("Health after: " + defenderB.Health);
+
+		// Test C: Parry where DEFENDER wins the clash — loss streak should reset, no damage
+		Character defenderC = new Character();
+		defenderC.ConsecutiveClashLosses = 2; // simulate having already lost 2 in a row
+
+		PendingAction attackC = new PendingAction();
+		attackC.Actor = new Character();
+		attackC.TargetZone = headZone;
+		attackC.Type = ActionType.Attack;
+		attackC.UsedSkill = attackSkill; // ClashPower 10
+
+		PendingAction parryC = new PendingAction();
+		parryC.Actor = defenderC;
+		parryC.TargetZone = headZone;
+		parryC.Type = ActionType.Parry;
+		parryC.UsedSkill = strongParry; // ClashPower 20 — wins
+
+		GD.Print("--- Test C: Defender wins clash (should reset loss streak, no damage) ---");
+		GD.Print("Health before: " + defenderC.Health + ", Losses before: " + defenderC.ConsecutiveClashLosses);
+		CombatSystem.Instance.ResolveExchange(attackC, parryC);
+		GD.Print("Health after: " + defenderC.Health + ", Losses after: " + defenderC.ConsecutiveClashLosses);
 	}
 
 	public override void _Process(double delta)
