@@ -47,13 +47,13 @@ public class CombatSystem
 	//basic odds roll method against the dodgechances to link all parts together 
 	// like matchZone, ClashPower, fallback(just a normal hit)
 	
-	public void ResolveExchange(PendingAction attackerAction, PendingAction defenderAction)
+	public string ResolveExchange(PendingAction attackerAction, PendingAction defenderAction)
 	{
 		Character attacker = attackerAction.Actor;
 		Character defender = defenderAction.Actor;
 		Skill skill = attackerAction.UsedSkill;
 		
-		bool zoneMatched = attackerAction.TargetZone == defenderAction.TargetZone;
+		bool zoneMatched = attackerAction.TargetZone.Position == defenderAction.TargetZone.Position;
 		
 		//First, fire the "skill used" event, same as exiting useskill does
 		OnSkillUsed?.Invoke(attacker, skill, defender);
@@ -66,7 +66,7 @@ public class CombatSystem
 			if (roll < dodgeChance)
 			{
 				// Dodge succeede , no damage
-				return;
+				return "Dodged";
 			}
 			else 
 			{
@@ -76,6 +76,7 @@ public class CombatSystem
 				{
 					defender.ApplyStatus(skill.AppliedEffect);
 				}
+				return "Dodge failed - hit for " + skill.Damage + " damage!";
 			}
 		}
 		else if (defenderAction.Type == ActionType.Parry && zoneMatched)
@@ -89,28 +90,34 @@ public class CombatSystem
 				{
 					defender.EquippedWeapon = null; // weapon shatters
 					defender.ConsecutiveClashLosses = 0;
+					return "Clash lost — weapon SHATTERED! Took " + skill.Damage + " damage!";
 				}
 				defender.TakeDamage(skill.Damage);
+				return "Clash lost — took " + skill.Damage + " damage! (" + defender.ConsecutiveClashLosses + "/3 losses)";
+
 			}
 			else 
 			{
 				//Defender wins teh clash - no damage, reset their loss streak
 				defender.ConsecutiveClashLosses = 0;
+				return "Clash won! No damage taken.";
+
 			}
 		}
 		else if( defenderAction.Type == ActionType.Defend && zoneMatched)
 		{
 			//clean block - no damage for now
-			return;
+			return "Blocked! No Damage taken" ;
 		}
 		else 
 		{
 			// no defense matched -normal hit
 			defender.TakeDamage(skill.Damage);
-			if (skill.AppliedEffect !=null)
+			if (skill.AppliedEffect != null)
 			{
 				defender.ApplyStatus(skill.AppliedEffect);
 			}
+			return "Hit for " + skill.Damage + " damage!";
 		}
 	}
 }

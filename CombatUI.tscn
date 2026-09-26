@@ -112,3 +112,10 @@ offset_left = 554.0
 offset_top = 7.0
 offset_right = 594.0
 offset_bottom = 30.0
+
+[node name="ResultLabel" type="Label" parent="." unique_id=364179735]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 374.0
+offset_right = 294.0
+offset_bottom = 397.0
