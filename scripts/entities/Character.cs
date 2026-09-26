@@ -9,6 +9,7 @@ public class Character
 	public int Speed = 10;
 	public int Accuracy = 10;
 	public int Evasion = 10;
+	public int StunnedTurns = 0;
 	
 	public List<Zone> AvailableZones = new List<Zone>();
 	public Dictionary<Zone, bool> DisabledZones = new Dictionary<Zone, bool>();

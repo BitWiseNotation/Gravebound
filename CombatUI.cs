@@ -14,6 +14,7 @@ public partial class CombatUI : Control
 
 	private Zone selectedZone;
 	private ActionType? selectedAction;
+	private bool combatOver = false;
 
 	public override void _Ready()
 	{
@@ -54,7 +55,7 @@ public partial class CombatUI : Control
 
 		UpdateLabels();
 		UpdateSelectionLabel();
-		UpdateTurnLabel();
+		RefreshForCurrentTurn();
 	}
 
 	private void SelectZone(Zone zone)
@@ -76,91 +77,114 @@ public partial class CombatUI : Control
 		selectionLabel.Text = "Selected: " + zoneText + " + " + actionText;
 	}
 
-	private void UpdateTurnLabel()
+	private void RefreshForCurrentTurn()
 	{
 		Character current = turnManager.GetCurrentCharacter();
-		turnLabel.Text = "Turn: " + (current == player ? "Player" : "Enemy");
+		bool isPlayerTurn = current == player;
+
+		turnLabel.Text = "Turn: " + (isPlayerTurn ? "Player (attacking)" : "Enemy (defend!)");
+
+		GetNode<Button>("AttackButton2").Disabled = !isPlayerTurn;
+		GetNode<Button>("ParryButton").Disabled = isPlayerTurn;
+		GetNode<Button>("DefendButton").Disabled = isPlayerTurn;
+		GetNode<Button>("DodgeButton").Disabled = isPlayerTurn;
 	}
 
-	private bool combatOver = false;
 	private void OnConfirmPressed()
-{
-	if (combatOver) return;
-
-	if (selectedZone == null || selectedAction == null)
 	{
-		selectionLabel.Text = "Pick a zone AND an action first!";
-		return;
-	}
+		if (combatOver) return;
 
-	Skill playerSkill = GD.Load<Skill>("res://scripts/resources/resources_data/skills/TestStrike.tres");
-	Skill enemySkill = GD.Load<Skill>("res://scripts/resources/resources_data/enemy_skills/Bite.tres");
+		if (selectedZone == null || selectedAction == null)
+		{
+			selectionLabel.Text = "Pick a zone AND an action first!";
+			return;
+		}
 
-	if (selectedAction.Value == ActionType.Attack)
-	{
-		PendingAction playerAttack = new PendingAction();
-		playerAttack.Actor = player;
-		playerAttack.TargetZone = selectedZone;
-		playerAttack.Type = ActionType.Attack;
-		playerAttack.UsedSkill = playerSkill;
+		Skill playerSkill = GD.Load<Skill>("res://scripts/resources/resources_data/skills/TestStrike.tres");
+		Skill enemySkill = GD.Load<Skill>("res://scripts/resources/resources_data/enemy_skills/Bite.tres");
 
-		// Simple AI: enemy randomly Dodges, Parries, or Defends a random zone
-		ActionType[] possibleDefenses = { ActionType.Dodge, ActionType.Parry, ActionType.Defend };
-		ActionType enemyChoice = possibleDefenses[GD.RandRange(0, possibleDefenses.Length - 1)];
-		Zone enemyZone = enemy.AvailableZones[GD.RandRange(0, enemy.AvailableZones.Count - 1)];
+		Character current = turnManager.GetCurrentCharacter();
+		string result;
 
-		PendingAction enemyDefense = new PendingAction();
-		enemyDefense.Actor = enemy;
-		enemyDefense.TargetZone = enemyZone;
-		enemyDefense.Type = enemyChoice;
-		enemyDefense.UsedSkill = enemySkill; // needed for clash comparison if Parry is chosen
+		if (current == player)
+		{
+			// Player's turn — player attacks, enemy auto-defends
+			PendingAction playerAttack = new PendingAction();
+			playerAttack.Actor = player;
+			playerAttack.TargetZone = selectedZone;
+			playerAttack.Type = ActionType.Attack;
+			playerAttack.UsedSkill = playerSkill;
 
-		string result = CombatSystem.Instance.ResolveExchange(playerAttack, enemyDefense);
+			ActionType[] possibleDefenses = { ActionType.Dodge, ActionType.Parry, ActionType.Defend };
+			ActionType enemyChoice = possibleDefenses[GD.RandRange(0, possibleDefenses.Length - 1)];
+			Zone enemyZone = enemy.AvailableZones[GD.RandRange(0, enemy.AvailableZones.Count - 1)];
+
+			PendingAction enemyDefense = new PendingAction();
+			enemyDefense.Actor = enemy;
+			enemyDefense.TargetZone = enemyZone;
+			enemyDefense.Type = enemyChoice;
+			enemyDefense.UsedSkill = enemySkill;
+
+			result = CombatSystem.Instance.ResolveExchange(playerAttack, enemyDefense);
+		}
+		else
+		{
+			// Enemy's turn — enemy auto-attacks, player defends using their selection
+			Zone enemyZone = enemy.AvailableZones[GD.RandRange(0, enemy.AvailableZones.Count - 1)];
+			PendingAction enemyAttack = new PendingAction();
+			enemyAttack.Actor = enemy;
+			enemyAttack.TargetZone = enemyZone;
+			enemyAttack.Type = ActionType.Attack;
+			enemyAttack.UsedSkill = enemySkill;
+
+			PendingAction playerDefense = new PendingAction();
+			playerDefense.Actor = player;
+			playerDefense.TargetZone = selectedZone;
+			playerDefense.Type = selectedAction.Value;
+			playerDefense.UsedSkill = playerSkill;
+
+			result = CombatSystem.Instance.ResolveExchange(enemyAttack, playerDefense);
+		}
+
 		resultLabel.Text = result;
+		UpdateLabels();
+
+		selectedZone = null;
+		selectedAction = null;
+		UpdateSelectionLabel();
+
+		if (enemy.IsDead())
+		{
+			enemyHealthLabel.Text = "Enemy defeated!";
+			combatOver = true;
+			return;
+		}
+		if (player.IsDead())
+		{
+			playerHealthLabel.Text = "You were defeated...";
+			combatOver = true;
+			return;
+		}
+
+		turnManager.AdvanceTurn();
+		CheckForStun();
+		RefreshForCurrentTurn();
 	}
-	else
-	{
-		Zone enemyZone = enemy.AvailableZones[GD.RandRange(0, enemy.AvailableZones.Count - 1)];
-		PendingAction enemyAttack = new PendingAction();
-		enemyAttack.Actor = enemy;
-		enemyAttack.TargetZone = enemyZone;
-		enemyAttack.Type = ActionType.Attack;
-		enemyAttack.UsedSkill = enemySkill;
-
-		PendingAction playerDefense = new PendingAction();
-		playerDefense.Actor = player;
-		playerDefense.TargetZone = selectedZone;
-		playerDefense.Type = selectedAction.Value;
-		playerDefense.UsedSkill = playerSkill;
-
-		string result = CombatSystem.Instance.ResolveExchange(enemyAttack, playerDefense);
-		resultLabel.Text = result;
-	}
-
-	UpdateLabels();
-
-	selectedZone = null;
-	selectedAction = null;
-	UpdateSelectionLabel();
-
-	turnManager.AdvanceTurn();
-	UpdateTurnLabel();
-
-	if (enemy.IsDead())
-	{
-		enemyHealthLabel.Text = "Enemy defeated!";
-		combatOver = true;
-	}
-	if (player.IsDead())
-	{
-		playerHealthLabel.Text = "You were defeated...";
-		combatOver = true;
-	}
-}
 
 	private void UpdateLabels()
 	{
 		playerHealthLabel.Text = "Player Health: " + player.Health;
 		enemyHealthLabel.Text = "Enemy Health: " + enemy.Health;
+	}
+	private void CheckForStun()
+	{
+		Character current = turnManager.GetCurrentCharacter();
+
+		if (current.StunnedTurns > 0)
+		{
+			current.StunnedTurns--;
+			resultLabel.Text = (current == player ? "You are" : "Enemy is") + " stunned and skips this turn!";
+			turnManager.AdvanceTurn();
+		}
 	}
 }

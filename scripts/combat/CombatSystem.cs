@@ -98,9 +98,10 @@ public class CombatSystem
 			}
 			else 
 			{
-				//Defender wins teh clash - no damage, reset their loss streak
+				//Defender wins the clash - no damage, reset their loss streak
 				defender.ConsecutiveClashLosses = 0;
-				return "Clash won! No damage taken.";
+				attacker.StunnedTurns = 1;
+				return "Parried ! No damage taken.";
 
 			}
 		}
