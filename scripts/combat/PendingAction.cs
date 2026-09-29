@@ -9,10 +9,10 @@ public enum ActionType
 	Dodge
 }
 
-public partial class PendingAction : GodotObject
+public class PendingAction
 {
 	public Character Actor;
-	public Zone TargetZone;
+	public ZoneData TargetZone;
 	public ActionType Type;
 	public Skill UsedSkill;
 }

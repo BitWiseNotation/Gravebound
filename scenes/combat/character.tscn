@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://c7f5tpjoatn8d"]
+
+[ext_resource type="PackedScene" uid="uid://nrvtwkfwqx56" path="res://scenes/combat/zone_manager.tscn" id="1_3fwtd"]
+[ext_resource type="PackedScene" uid="uid://cl3x4ilo4msau" path="res://scenes/combat/healthbar.tscn" id="2_g0sw3"]
+
+[node name="Character" type="Control" unique_id=1649605453]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="Healthbar" parent="." unique_id=299704446 instance=ExtResource("2_g0sw3")]
+layout_mode = 1
+
+[node name="Bounds" type="Control" parent="." unique_id=892895486]
+anchors_preset = 0
+offset_left = -134.0
+offset_top = -494.0
+offset_right = 139.0
+offset_bottom = -1.0
+
+[node name="ZoneManager" parent="Bounds" unique_id=765235345 instance=ExtResource("1_3fwtd")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+offset_left = 84.0
+offset_right = 160.0
+grow_horizontal = 0
+grow_vertical = 0

@@ -7,10 +7,10 @@ public partial class TestHarness : Node
 	{
 		CombatSystem.Load();
 
-		Zone headZone = new Zone();
+		ZoneData headZone = new ZoneData();
 		headZone.ZoneName = "Head";
 
-		Zone legZone = new Zone();
+		ZoneData legZone = new ZoneData();
 		legZone.ZoneName = "Leg";
 
 		Skill attackSkill = new Skill();

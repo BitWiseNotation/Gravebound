@@ -30,6 +30,8 @@ public partial class Weapon : Resource
 {
 	[Export]
 	public string WeaponName = "";
+	[Export]
+	public string Description = "";
 
 	[Export]
 	public WeaponType Type;
@@ -60,7 +62,4 @@ public partial class Weapon : Resource
 
 	[Export]
 	public float SpecialEffectProcChance = 1.0f;
-
-	[Export]
-	public string Description = "";
 }

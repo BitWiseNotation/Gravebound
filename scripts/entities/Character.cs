@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 public class Character
 {
+	public int MaxHealth = 100;
 	public int Health = 100;
 	public int Corruption = 0;
 	public int Speed = 10;
@@ -11,13 +12,13 @@ public class Character
 	public int Evasion = 10;
 	public int StunnedTurns = 0;
 	
-	public List<Zone> AvailableZones = new List<Zone>();
-	public Dictionary<Zone, bool> DisabledZones = new Dictionary<Zone, bool>();
+	public List<ZoneData> AvailableZones = new List<ZoneData>();
+	public Dictionary<ZoneData, bool> DisabledZones = new Dictionary<ZoneData, bool>();
 	
 	public Weapon EquippedWeapon;
 	public int ConsecutiveClashLosses = 0;
 	
-	public event Action<int> OnDamageTaken;
+	public event Action OnDamageTaken;
 	public event Action OnDeath;
 	public event Action<StatusEffect> OnStatusApplied;
 
@@ -26,24 +27,17 @@ public class Character
 	public void TakeDamage(int amount)
 	{
 		Health -= amount;
-		OnDamageTaken?.Invoke(amount);
+		OnDamageTaken?.Invoke();
 
-		if (IsDead())
+		if (IsDead)
 		{
 			OnDeath?.Invoke();
 		}
 	}
 
-	public bool IsDead()
+	public bool IsDead
 	{
-		if (Health <= 0)
-		{
-			return true;
-		}
-		else
-		{
-			return false;
-		}
+		get => Health <= 0;
 	}
 	
 
@@ -54,7 +48,7 @@ public class Character
 	}
 	
 	// this is just a helper method for later developmetns 
-	public bool IsZoneDisabled(Zone zone)
+	public bool IsZoneDisabled(ZoneData zone)
 	{
 		return DisabledZones.ContainsKey(zone) && DisabledZones[zone];
 	}

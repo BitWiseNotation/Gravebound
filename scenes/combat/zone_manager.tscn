@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://nrvtwkfwqx56"]
+
+[ext_resource type="PackedScene" uid="uid://b5vr047co4a5s" path="res://scenes/combat/zone.tscn" id="1_337o8"]
+
+[node name="ZoneManager" type="Control" unique_id=765235345]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_lock_ = true
+metadata/_edit_group_ = true
+
+[node name="ZoneContainer" type="Control" parent="." unique_id=1855081259]
+layout_mode = 1
+anchors_preset = 0
+offset_left = -35.0
+offset_top = -425.0
+offset_right = 35.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ZoneContainer" unique_id=1208743343]
+custom_maximum_size = Vector2(75, -1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -2.5
+offset_top = -67.0
+offset_right = 2.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 23
+alignment = 2
+
+[node name="Zone" parent="ZoneContainer/VBoxContainer" unique_id=1088248115 instance=ExtResource("1_337o8")]
+layout_mode = 2
+
+[node name="Zone2" parent="ZoneContainer/VBoxContainer" unique_id=1533017343 instance=ExtResource("1_337o8")]
+layout_mode = 2
+
+[node name="Zone3" parent="ZoneContainer/VBoxContainer" unique_id=1514617177 instance=ExtResource("1_337o8")]
+layout_mode = 2
+
+[node name="Zone4" parent="ZoneContainer/VBoxContainer" unique_id=2084277643 instance=ExtResource("1_337o8")]
+layout_mode = 2
+
+[node name="Padding" type="Control" parent="ZoneContainer/VBoxContainer" unique_id=914682719]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2

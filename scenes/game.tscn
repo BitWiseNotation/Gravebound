@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dayc7p3clpfbw"]
+
+[ext_resource type="PackedScene" uid="uid://bkdys3k17kdm6" path="res://scenes/rooms/combat.tscn" id="1_ibkli"]
+[ext_resource type="PackedScene" uid="uid://c7f5tpjoatn8d" path="res://scenes/combat/character.tscn" id="2_qbsmt"]
+[ext_resource type="PackedScene" uid="uid://dddhr0d8ip4l8" path="res://scenes/character_visuals/player.tscn" id="3_lnu2h"]
+
+[node name="Game" type="Node" unique_id=17044073]
+
+[node name="Combat" parent="." unique_id=155798872 instance=ExtResource("1_ibkli")]
+
+[node name="Character2" parent="Combat" unique_id=1694774198 instance=ExtResource("2_qbsmt")]
+layout_mode = 0
+offset_left = 1233.0
+offset_top = 905.0
+offset_right = 1233.0
+offset_bottom = 905.0
+
+[node name="Character" parent="Combat" unique_id=1514335929 instance=ExtResource("2_qbsmt")]
+layout_mode = 0
+offset_left = 630.0
+offset_top = 907.0
+offset_right = 630.0
+offset_bottom = 907.0
+
+[node name="Player" parent="Combat/Character" unique_id=1327927897 instance=ExtResource("3_lnu2h")]

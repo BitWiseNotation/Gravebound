@@ -14,7 +14,7 @@ public partial class EnemyData : Resource
 	public int Speed = 10;
 
 	[Export]
-	public Zone[] Zones;
+	public ZoneData[] Zones;
 
 	[Export]
 	public Skill[] AvailableSkills;
@@ -27,7 +27,7 @@ public partial class EnemyData : Resource
 
 		if (Zones != null)
 		{
-			foreach (Zone zone in Zones)
+			foreach (ZoneData zone in Zones)
 			{
 				character.AvailableZones.Add(zone);
 			}
