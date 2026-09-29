@@ -10,7 +10,6 @@
 script = ExtResource("1_ywjeb")
 EnemyName = "Crypt Rat"
 Health = 80
-BaseDamage = 5
 Speed = 15
 Zones = Array[Object]([ExtResource("2_lcf1g"), ExtResource("3_pld7s"), ExtResource("4_idkkm")])
 AvailableSkills = Array[Object]([ExtResource("1_dnkco")])
