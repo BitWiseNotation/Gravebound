@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Skill" format=3 uid="uid://b0yvk5sj3asn4"]
 
 [ext_resource type="Script" uid="uid://dsct163gj57cc" path="res://scripts/resources/Skill.cs" id="1_mgfvm"]
-[ext_resource type="Resource" uid="uid://bsgo3mtbh6527" path="res://scripts/resources/resources_data/status_effects/Poison.tres" id="1_us2l0"]
+[ext_resource type="Resource" uid="uid://bsgo3mtbh6527" path="res://resources/status_effects/Poison.tres" id="1_us2l0"]
 
 [resource]
 script = ExtResource("1_mgfvm")

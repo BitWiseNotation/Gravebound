@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="DungeonNode" format=3 uid="uid://dfigjy3x4xcmv"]
 
 [ext_resource type="Script" uid="uid://co2df18fevf6v" path="res://scripts/resources/DungeonNode.cs" id="1_c4wbx"]
-[ext_resource type="Resource" uid="uid://c8ytdlrkc4owg" path="res://scripts/resources/resources_data/enemies/CryptRat.tres" id="2_fb06d"]
+[ext_resource type="Resource" uid="uid://c8ytdlrkc4owg" path="res://resources/enemies/crypt_rat/crypt_rat.tres" id="2_fb06d"]
 
 [resource]
 script = ExtResource("1_c4wbx")
