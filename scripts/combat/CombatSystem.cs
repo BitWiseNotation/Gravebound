@@ -5,14 +5,14 @@ public class CombatSystem
 {
 	public static CombatSystem Instance { get; private set; }
 
-	public event Action<Character, Skill, Character> OnSkillUsed;
+	public event Action<Character, SkillData, Character> OnSkillUsed;
 
 	public static void Load()
 	{
 		Instance = new CombatSystem();
 	}
 
-	public void UseSkill(Character attacker, Skill skill, Character target)
+	public void UseSkill(Character attacker, SkillData skill, Character target)
 	{
 		OnSkillUsed?.Invoke(attacker, skill, target);
 
@@ -51,7 +51,7 @@ public class CombatSystem
 	{
 		Character attacker = attackerAction.Actor;
 		Character defender = defenderAction.Actor;
-		Skill skill = attackerAction.UsedSkill;
+		SkillData skill = attackerAction.UsedSkill;
 		
 		bool zoneMatched = attackerAction.TargetZone.Position == defenderAction.TargetZone.Position;
 		

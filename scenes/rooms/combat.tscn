@@ -22,3 +22,31 @@ offset_right = 75.0
 offset_bottom = -74.0
 grow_horizontal = 2
 grow_vertical = 0
+
+[node name="Control" type="Control" parent="." unique_id=800387765]
+anchors_preset = 0
+offset_left = 72.0
+offset_top = 343.0
+offset_right = 397.0
+offset_bottom = 908.0
+
+[node name="GridContainer" type="GridContainer" parent="Control" unique_id=463721153]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_lock_ = true
+metadata/_edit_group_ = true
+
+[node name="ColorRect" type="ColorRect" parent="Control" unique_id=876253740]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.5058824, 0.5058824, 0.5058824, 0.36862746)
+metadata/_edit_group_ = true
+metadata/_edit_lock_ = true

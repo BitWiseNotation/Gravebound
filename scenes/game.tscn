@@ -1,10 +1,16 @@
 [gd_scene format=3 uid="uid://dayc7p3clpfbw"]
 
 [ext_resource type="PackedScene" uid="uid://bkdys3k17kdm6" path="res://scenes/rooms/combat.tscn" id="1_ibkli"]
+[ext_resource type="Resource" uid="uid://de3p4ukjgj4ei" path="res://resources/weapons/Sword.tres" id="2_iywne"]
 [ext_resource type="PackedScene" uid="uid://c7f5tpjoatn8d" path="res://scenes/combat/character.tscn" id="2_qbsmt"]
 [ext_resource type="PackedScene" uid="uid://dddhr0d8ip4l8" path="res://scenes/character_visuals/player.tscn" id="3_lnu2h"]
+[ext_resource type="Script" uid="uid://b3104ritxt33r" path="res://scripts/nodes/combat/NItemLoader.cs" id="4_lbhrr"]
 
 [node name="Game" type="Node" unique_id=17044073]
+
+[node name="ItemLoader" type="Node" parent="." unique_id=1546837663]
+script = ExtResource("4_lbhrr")
+items = [ExtResource("2_iywne")]
 
 [node name="Combat" parent="." unique_id=155798872 instance=ExtResource("1_ibkli")]
 

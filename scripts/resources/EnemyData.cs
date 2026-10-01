@@ -17,7 +17,7 @@ public partial class EnemyData : Resource
 	public ZoneData[] Zones;
 
 	[Export]
-	public Skill[] AvailableSkills;
+	public SkillData[] AvailableSkills;
 
 	public Character CreateCharacter()
 	{

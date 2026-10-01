@@ -15,7 +15,7 @@ public class Character
 	public List<ZoneData> AvailableZones = new List<ZoneData>();
 	public Dictionary<ZoneData, bool> DisabledZones = new Dictionary<ZoneData, bool>();
 	
-	public Weapon EquippedWeapon;
+	public WeaponData EquippedWeapon;
 	public int ConsecutiveClashLosses = 0;
 	
 	public event Action OnDamageTaken;

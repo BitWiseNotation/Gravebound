@@ -1,6 +1,6 @@
 using Godot;
 using System;
 
-public partial class Item : Node
-{
+public abstract class Item {
+    public abstract ItemData Data { get; }
 }

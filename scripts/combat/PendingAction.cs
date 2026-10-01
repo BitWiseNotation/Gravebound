@@ -14,5 +14,5 @@ public class PendingAction
 	public Character Actor;
 	public ZoneData TargetZone;
 	public ActionType Type;
-	public Skill UsedSkill;
+	public SkillData UsedSkill;
 }

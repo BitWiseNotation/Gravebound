@@ -13,12 +13,12 @@ public partial class TestHarness : Node
 		ZoneData legZone = new ZoneData();
 		legZone.ZoneName = "Leg";
 
-		Skill attackSkill = new Skill();
+		SkillData attackSkill = new SkillData();
 		attackSkill.SkillName = "Strike";
 		attackSkill.Damage = 20;
 		attackSkill.ClashPower = 10;
 
-		Skill strongParry = new Skill();
+		SkillData strongParry = new SkillData();
 		strongParry.SkillName = "Strong Parry";
 		strongParry.ClashPower = 20;
 

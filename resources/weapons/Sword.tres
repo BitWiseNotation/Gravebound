@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://de3p4ukjgj4ei"]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://de3p4ukjgj4ei"]
 
-[ext_resource type="Script" uid="uid://bhjvrwrvnpa2t" path="res://scripts/resources/Weapon.cs" id="1_owig1"]
+[ext_resource type="Script" uid="uid://0742ius3ht83" path="res://scripts/resources/WeaponData.cs" id="1_7u0mt"]
 
 [resource]
-script = ExtResource("1_owig1")
+script = ExtResource("1_7u0mt")
 WeaponName = "Sword"
-WeaponBaseDamage = 20
-WeaponRange = 1
 WeaponLevel = 1
+Name = "Sword"
 Description = "A balanced blade, reliable in any fight."
 metadata/_custom_type_script = "uid://bhjvrwrvnpa2t"
