@@ -1,11 +1,28 @@
 using Godot;
 using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 
-public class CombatSystem
-{
+public class CombatSystem {
 	public static CombatSystem Instance { get; private set; }
+    public Action OnStartCombat { get; internal set; }
 
-	public event Action<Character, SkillData, Character> OnSkillUsed;
+    public event Action<Character, SkillData, Character> OnSkillUsed;
+
+
+	Character player;
+	List<Character> enemies = new List<Character>();
+
+	public Character Player { get => player; }
+	public IReadOnlyList<Character> Enemies { get => enemies; }
+	public IReadOnlyList<Character> Characters { 
+		get { 
+			var list = enemies.ToList();
+			list.Add(player);
+			return list;
+		} 
+	}
 
 	public static void Load()
 	{
@@ -121,4 +138,18 @@ public class CombatSystem
 			return "Hit for " + skill.Damage + " damage!";
 		}
 	}
+
+    internal void StartCombat(EnemyData[] enemyData) {
+		//Create Player
+		player = new Character();
+		player.IsPlayer = true;
+
+        for (int i = 0; i < enemyData.Length; i++) {
+            var enemy = enemyData[i].CreateCharacter();
+			enemy.IsPlayer = false;
+            enemies.Add(enemy);
+        }
+
+		OnStartCombat?.Invoke();
+    }
 }

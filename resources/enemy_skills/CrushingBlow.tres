@@ -1,9 +1,7 @@
-[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bsrb4hujkes07"]
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://bsrb4hujkes07"]
 
-[ext_resource type="Script" uid="uid://dsct163gj57cc" path="res://scripts/resources/Skill.cs" id="1_wvo6x"]
+[ext_resource type="Script" uid="uid://bwjx86kvttsx" path="res://scripts/resources/SkillData.cs" id="1_3h11x"]
 
 [resource]
-script = ExtResource("1_wvo6x")
-SkillName = "Crushing Blow"
-Damage = 25
+script = ExtResource("1_3h11x")
 metadata/_custom_type_script = "uid://dsct163gj57cc"

@@ -8,6 +8,9 @@ public partial class NSkill : Control {
     [Export]
     TextureRect skillSource;
     [Export]
-    Control SkillBlock;
+    TextureRect skillIcon;
 
+    internal void Update(Skill skill) {
+        skillIcon.Texture = skill.data.Icon;
+    }
 }

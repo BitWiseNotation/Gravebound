@@ -1,5 +1,13 @@
 [gd_scene format=3 uid="uid://bkdys3k17kdm6"]
 
+[ext_resource type="Script" uid="uid://ifao48jm4xtt" path="res://scripts/nodes/combat/NLoadCombat.cs" id="1_d6jr4"]
+[ext_resource type="Script" uid="uid://bmx0o8v1jkkgu" path="res://scripts/nodes/combat/NSkillPage.cs" id="1_jgbru"]
+[ext_resource type="Resource" uid="uid://n67hxcfpxs2r" path="res://resources/enemies/grave_wretch.tres" id="2_5x3am"]
+[ext_resource type="Script" uid="uid://dubdd7d6dsjiy" path="res://scripts/nodes/combat/NCharacterSpawner.cs" id="2_v6k0e"]
+[ext_resource type="PackedScene" uid="uid://c7f5tpjoatn8d" path="res://scenes/combat/character.tscn" id="3_36s24"]
+[ext_resource type="PackedScene" uid="uid://dddhr0d8ip4l8" path="res://scenes/character_visuals/player.tscn" id="4_d6jr4"]
+[ext_resource type="PackedScene" uid="uid://hwouhdqum8vp" path="res://scenes/combat/skill.tscn" id="5_rljxx"]
+
 [node name="Combat" type="Control" unique_id=155798872]
 layout_mode = 3
 anchors_preset = 15
@@ -7,6 +15,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="LoadCombat" type="Button" parent="." unique_id=397728721]
+layout_mode = 0
+offset_left = 402.0
+offset_top = 190.0
+offset_right = 513.0
+offset_bottom = 221.0
+text = "Load Combat"
+script = ExtResource("1_d6jr4")
+EnemyData = Array[Object]([ExtResource("2_5x3am")])
 
 [node name="Button" type="Button" parent="." unique_id=193497389]
 custom_minimum_size = Vector2(150, 150)
@@ -22,13 +40,18 @@ offset_right = 75.0
 offset_bottom = -74.0
 grow_horizontal = 2
 grow_vertical = 0
+text = "Confirm"
 
-[node name="Control" type="Control" parent="." unique_id=800387765]
+[node name="Control" type="Control" parent="." unique_id=800387765 node_paths=PackedStringArray("grid")]
 anchors_preset = 0
 offset_left = 72.0
 offset_top = 343.0
 offset_right = 397.0
 offset_bottom = 908.0
+script = ExtResource("1_jgbru")
+skillScene = ExtResource("5_rljxx")
+grid = NodePath("GridContainer")
+maxVisibleSkills = 10
 
 [node name="GridContainer" type="GridContainer" parent="Control" unique_id=463721153]
 layout_mode = 1
@@ -50,3 +73,26 @@ grow_vertical = 2
 color = Color(0.5058824, 0.5058824, 0.5058824, 0.36862746)
 metadata/_edit_group_ = true
 metadata/_edit_lock_ = true
+
+[node name="PlayerPosition" type="Control" parent="." unique_id=53218981]
+anchors_preset = 0
+offset_left = 650.0
+offset_top = 966.0
+offset_right = 650.0
+offset_bottom = 966.0
+
+[node name="EnemiesPosition" type="Control" parent="." unique_id=489788437]
+anchors_preset = 0
+offset_left = 1341.0
+offset_top = 966.0
+offset_right = 1341.0
+offset_bottom = 966.0
+
+[node name="CharacterSpawner" type="Control" parent="." unique_id=1239069358 node_paths=PackedStringArray("PlayerSpawn", "EnemySpawn")]
+anchors_preset = 0
+script = ExtResource("2_v6k0e")
+PlayerSpawn = NodePath("../PlayerPosition")
+EnemySpawn = NodePath("../EnemiesPosition")
+CharacterScene = ExtResource("3_36s24")
+PlayerVisuals = ExtResource("4_d6jr4")
+EnemyVisuals = ExtResource("4_d6jr4")

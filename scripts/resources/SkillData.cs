@@ -41,14 +41,25 @@ public partial class SkillData : Resource {
 	
 	[Export]
 	public int ClashPower;
+
+    [Export]
+    public Texture2D Icon { get; private set; }
+
     public Skill CreateSkill(ISkillSource source)
     {
-        return new Skill();
+        return new Skill(this);
     }
 }
 
 public class Skill {
-    public int cooldown { get; private set; }
+    public readonly SkillData data;
+
+    public Skill(SkillData data)
+    {
+        this.data = data;
+    }
+
+    public int cooldown { get; private set; } = 0;
 }
 
 public enum DamageType {

@@ -23,8 +23,12 @@ public class Character
 	public event Action<StatusEffect> OnStatusApplied;
 
 	public List<StatusEffect> ActiveEffects = new List<StatusEffect>();
+	public bool IsDead {
+		get => Health <= 0;
+	}
+    public bool IsPlayer { get; internal set; }
 
-	public void TakeDamage(int amount)
+    public void TakeDamage(int amount)
 	{
 		Health -= amount;
 		OnDamageTaken?.Invoke();
@@ -35,10 +39,6 @@ public class Character
 		}
 	}
 
-	public bool IsDead
-	{
-		get => Health <= 0;
-	}
 	
 
 	public void ApplyStatus(StatusEffect effect)

@@ -7,7 +7,7 @@
 script = ExtResource("1_bbogb")
 EnemyName = "Grave Wretch"
 Health = 120
-BaseDamage = 15
 Speed = 7
+Zones = null
 AvailableSkills = Array[Object]([ExtResource("1_7jqrp")])
 metadata/_custom_type_script = "uid://blrg8ddql26y2"

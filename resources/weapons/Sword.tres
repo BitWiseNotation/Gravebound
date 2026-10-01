@@ -1,11 +1,25 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://de3p4ukjgj4ei"]
 
 [ext_resource type="Script" uid="uid://0742ius3ht83" path="res://scripts/resources/WeaponData.cs" id="1_7u0mt"]
+[ext_resource type="Script" uid="uid://bwjx86kvttsx" path="res://scripts/resources/SkillData.cs" id="2_5bhj1"]
+[ext_resource type="Texture2D" uid="uid://cbv0hyth2wsf5" path="res://assets/textures/weapons/icons/SwordPlaceholder.png" id="2_luqfe"]
+
+[sub_resource type="Resource" id="Resource_rljxx"]
+script = ExtResource("2_5bhj1")
+SkillName = "UpSlash"
+Icon = ExtResource("2_luqfe")
+metadata/_custom_type_script = "uid://bwjx86kvttsx"
+
+[sub_resource type="Resource" id="Resource_luqfe"]
+script = ExtResource("2_5bhj1")
+SkillName = "DownSlash"
+Icon = ExtResource("2_luqfe")
+metadata/_custom_type_script = "uid://bwjx86kvttsx"
 
 [resource]
 script = ExtResource("1_7u0mt")
 WeaponName = "Sword"
 WeaponLevel = 1
+skills = [SubResource("Resource_rljxx"), SubResource("Resource_luqfe")]
 Name = "Sword"
 Description = "A balanced blade, reliable in any fight."
-metadata/_custom_type_script = "uid://bhjvrwrvnpa2t"

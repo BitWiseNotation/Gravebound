@@ -34,12 +34,4 @@ public partial class TurnManager : Node
 	{
 		return TurnOrder[CurrentTurnIndex];
 	}
-
-	public override void _Ready()
-	{
-	}
-
-	public override void _Process(double delta)
-	{
-	}
 }

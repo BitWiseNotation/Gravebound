@@ -3,9 +3,39 @@ using System;
 using System.Collections.Generic;
 
 public partial class NSkillPage : Control {
-    List<NSkill> skillList;
 
+    List<NSkill> skillList = new List<NSkill>();
+    [Export]
+    PackedScene skillScene;
+    [Export]
+    Control grid;
+    [Export]
+    int maxVisibleSkills;
 
+    public override void _EnterTree() {
+        CombatSystem.Instance.OnStartCombat += UpdateSkillPage;
+        for (int i = 0; i < maxVisibleSkills; i++) {
+            var nSkill = skillScene.Instantiate<NSkill>();
+            skillList.Add(nSkill);
+            grid.AddChild(nSkill);
 
+            nSkill.Visible = false;
+        }
+    }
+
+    private void UpdateSkillPage() {
+        var equippedSkills = Inventory.Instance.EquippedSkills;
+
+        var visible = equippedSkills.Count;
+
+        for (int i = 0; i < maxVisibleSkills; i++) {
+            if(i < visible) {
+                skillList[i].Visible = true;
+                skillList[i].Update(equippedSkills[i]);
+            } else {
+                skillList[i].Visible = false;
+            }
+        }
+    }
 
 }

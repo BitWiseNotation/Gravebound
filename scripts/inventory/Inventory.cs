@@ -26,7 +26,7 @@ public class Inventory
 
 
     List<Skill> equippedSkills = new List<Skill>();
-    public IReadOnlyList<Skill> EquippedSkills { get; internal set; }
+    public IReadOnlyList<Skill> EquippedSkills { get => equippedSkills; }
 
     public Action<IReadOnlyList<Item>> AddedItem;
 
@@ -72,6 +72,12 @@ public class Inventory
         }
 
         equippedItems.Add(equip);
+        equip.OnEquip(this);
         return true;
+    }
+
+    public void Unequip(IEquippable equip)
+    {
+        equippedItems.Remove(equip);
     }
 }
