@@ -14,24 +14,15 @@ public partial class EnemyData : Resource
 	public int Speed = 10;
 
 	[Export]
-	public Zone[] Zones;
+	public ZoneData[] Zones;
 
 	[Export]
-	public Skill[] AvailableSkills;
+	public SkillData[] AvailableSkills;
 
 	public Character CreateCharacter()
 	{
 		Character character = new Character();
-		character.Health = Health;
-		character.Speed = Speed;
-
-		if (Zones != null)
-		{
-			foreach (Zone zone in Zones)
-			{
-				character.AvailableZones.Add(zone);
-			}
-		}
+		character.Init(this);
 
 		return character;
 	}

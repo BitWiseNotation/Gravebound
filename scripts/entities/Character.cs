@@ -1,61 +1,88 @@
 using Godot;
+using Putrescence.Core.Nodes.Combat;
 using System;
 using System.Collections.Generic;
 
 public class Character
 {
-	public int Health = 100;
-	public int Corruption = 0;
-	public int Speed = 10;
-	public int Accuracy = 10;
-	public int Evasion = 10;
-	public int StunnedTurns = 0;
+	public int MaxHealth { get; private set; } = 100;
+	public int Health { get; private set; } = 100;
+	public int Corruption { get; private set; } = 0;
+	public int Speed { get; private set; } = 10;
+	public int Accuracy { get; private set; } = 10;
+	public int Evasion { get; private set; } = 10;
+	public int StunnedTurns { get; private set; } = 0;
 	
-	public List<Zone> AvailableZones = new List<Zone>();
-	public Dictionary<Zone, bool> DisabledZones = new Dictionary<Zone, bool>();
-	
-	public Weapon EquippedWeapon;
+	List<ZoneData> availableZones = new List<ZoneData>();
+
+	public IReadOnlyList<ZoneData> AvailableZones { get => availableZones; }
+	List<Skill> activeSkills = new List<Skill>();
 	public int ConsecutiveClashLosses = 0;
 	
-	public event Action<int> OnDamageTaken;
+	public event Action OnDamageTaken;
 	public event Action OnDeath;
 	public event Action<StatusEffect> OnStatusApplied;
 
 	public List<StatusEffect> ActiveEffects = new List<StatusEffect>();
+	public bool IsDead {
+		get => Health <= 0;
+	}
+    public bool IsPlayer { get; private set; }
 
-	public void TakeDamage(int amount)
+	public void Init(EnemyData data) {
+		IsPlayer = false;
+		Init(data.Zones, data.Health, data.Speed);
+	}
+
+	public void Init(ZoneData[] zones, int Health, int Speed) {
+        this.Health = Health;
+        this.Speed = Speed;
+
+        foreach (ZoneData zone in zones)
+        {
+            availableZones.Add(zone);
+        }
+    }
+
+	public void SetPlayer()
+	{
+		IsPlayer = true;
+	}
+
+    public void TakeDamage(int amount)
 	{
 		Health -= amount;
-		OnDamageTaken?.Invoke(amount);
+		OnDamageTaken?.Invoke();
 
-		if (IsDead())
+		if (IsDead)
 		{
 			OnDeath?.Invoke();
 		}
 	}
-
-	public bool IsDead()
-	{
-		if (Health <= 0)
-		{
-			return true;
-		}
-		else
+    public bool UsesSkill(Skill skill) {
+		return activeSkills.Contains(skill);
+	}
+    internal bool CanAddSkill(Skill skill, int pos) {
+		if (UsesSkill(skill))
 		{
 			return false;
 		}
+		return true;
+    }
+    internal void TryAddSkill(Skill skill, int pos) {
+		if (activeSkills.Contains(skill)) {
+			return;
+		}
+		activeSkills.Add(skill);
+    }
+
+	public void RemoveSkill(Skill skill) {
+		activeSkills.Remove(skill);
 	}
-	
 
 	public void ApplyStatus(StatusEffect effect)
 	{
 		ActiveEffects.Add(effect);
 		OnStatusApplied?.Invoke(effect);
-	}
-	
-	// this is just a helper method for later developmetns 
-	public bool IsZoneDisabled(Zone zone)
-	{
-		return DisabledZones.ContainsKey(zone) && DisabledZones[zone];
 	}
 }

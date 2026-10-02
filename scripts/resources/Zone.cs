@@ -3,7 +3,7 @@ using System;
 using Godot.Collections;
 
 [GlobalClass]
-public partial class Zone : Resource
+public partial class ZoneData : Resource
 {
 	[Export]
 	public string ZoneName = "";
@@ -12,6 +12,10 @@ public partial class Zone : Resource
 	public int Position;
 	
 	[Export]
-	public Array<string> Tags = new Array<string>();
+	public string[] Tags = [];
 	
+}
+
+public class ZoneInstance {
+
 }

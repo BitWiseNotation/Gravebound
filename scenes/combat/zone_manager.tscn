@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://nrvtwkfwqx56"]
+
+[ext_resource type="PackedScene" uid="uid://b5vr047co4a5s" path="res://scenes/combat/zone.tscn" id="1_337o8"]
+[ext_resource type="Script" uid="uid://momdyujnlsoh" path="res://scripts/nodes/combat/NZoneManager.cs" id="1_jps7b"]
+[ext_resource type="Script" uid="uid://bs7af4snoo2iv" path="res://scripts/nodes/combat/NZoneSkillSlots.cs" id="2_fh4uk"]
+
+[node name="ZoneManager" type="Control" unique_id=765235345 node_paths=PackedStringArray("slots")]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_jps7b")
+slots = NodePath("ZoneSkillSlots")
+metadata/_edit_group_ = true
+metadata/_edit_lock_ = true
+
+[node name="NZoneIcons" type="Node" parent="." unique_id=1893034485]
+
+[node name="ZoneSkillSlots" type="Control" parent="." unique_id=1855081259]
+custom_minimum_size = Vector2(90, 0)
+anchors_preset = 0
+offset_left = -73.0
+offset_top = -490.0
+offset_right = 75.0
+offset_bottom = -90.0
+mouse_filter = 1
+script = ExtResource("2_fh4uk")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ZoneSkillSlots" unique_id=1208743343]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+alignment = 2
+metadata/_edit_lock_ = true
+metadata/_edit_group_ = true
+
+[node name="Zone" parent="ZoneSkillSlots/VBoxContainer" unique_id=1088248115 instance=ExtResource("1_337o8")]
+layout_mode = 2
+
+[node name="Zone2" parent="ZoneSkillSlots/VBoxContainer" unique_id=1380570268 instance=ExtResource("1_337o8")]
+layout_mode = 2
+
+[node name="Zone3" parent="ZoneSkillSlots/VBoxContainer" unique_id=799868443 instance=ExtResource("1_337o8")]
+layout_mode = 2
+
+[node name="Zone4" parent="ZoneSkillSlots/VBoxContainer" unique_id=313141976 instance=ExtResource("1_337o8")]
+layout_mode = 2

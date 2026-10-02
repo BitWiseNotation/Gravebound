@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "GraveBound": {
+      "commandName": "Project"
+    },
+    "Profile 1": {
+      "commandName": "Executable",
+      "executablePath": "%GODOT4%",
+      "workingDirectory": "."
+    }
+  }
+}

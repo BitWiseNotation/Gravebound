@@ -1,18 +1,34 @@
 using Godot;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
-public class CombatSystem
-{
+public class CombatSystem {
 	public static CombatSystem Instance { get; private set; }
+    public Action OnStartCombat { get; internal set; }
 
-	public event Action<Character, Skill, Character> OnSkillUsed;
+    public event Action<Character, SkillData, Character> OnSkillUsed;
+
+
+	Character player;
+	List<Character> enemies = new List<Character>();
+
+	public Character Player { get => player; }
+	public IReadOnlyList<Character> Enemies { get => enemies; }
+	public IReadOnlyList<Character> Characters { 
+		get { 
+			var list = enemies.ToList();
+			list.Add(player);
+			return list;
+		} 
+	}
 
 	public static void Load()
 	{
 		Instance = new CombatSystem();
 	}
 
-	public void UseSkill(Character attacker, Skill skill, Character target)
+	public void UseSkill(Character attacker, SkillData skill, Character target)
 	{
 		OnSkillUsed?.Invoke(attacker, skill, target);
 
@@ -51,7 +67,7 @@ public class CombatSystem
 	{
 		Character attacker = attackerAction.Actor;
 		Character defender = defenderAction.Actor;
-		Skill skill = attackerAction.UsedSkill;
+		SkillData skill = attackerAction.UsedSkill;
 		
 		bool zoneMatched = attackerAction.TargetZone.Position == defenderAction.TargetZone.Position;
 		
@@ -88,7 +104,7 @@ public class CombatSystem
 				defender.ConsecutiveClashLosses++;
 				if (defender.ConsecutiveClashLosses >=3)
 				{
-					defender.EquippedWeapon = null; // weapon shatters
+					//defender.EquippedWeapon = null; // weapon shatters
 					defender.ConsecutiveClashLosses = 0;
 					return "Clash lost — weapon SHATTERED! Took " + skill.Damage + " damage!";
 				}
@@ -100,7 +116,7 @@ public class CombatSystem
 			{
 				//Defender wins the clash - no damage, reset their loss streak
 				defender.ConsecutiveClashLosses = 0;
-				attacker.StunnedTurns = 1;
+				//attacker.StunnedTurns = 1;
 				return "Parried ! No damage taken.";
 
 			}
@@ -121,4 +137,35 @@ public class CombatSystem
 			return "Hit for " + skill.Damage + " damage!";
 		}
 	}
+
+    internal void StartCombat(EnemyData[] enemyData) {
+		//Create Player
+		player = new Character();
+		player.SetPlayer();
+
+        for (int i = 0; i < enemyData.Length; i++) {
+            var enemy = enemyData[i].CreateCharacter();
+            enemies.Add(enemy);
+        }
+
+		OnStartCombat?.Invoke();
+    }
+
+    internal bool IsSkillUsed(Skill skill) {
+        foreach (var character in Characters) {
+            if(character.UsesSkill(skill))
+			{
+				return true;
+			}
+        }
+		return false;
+    }
+
+    internal void RemoveSkill(Skill skill)
+    {
+        foreach (var character in Characters)
+        {
+			character.RemoveSkill(skill);
+        }
+    }
 }

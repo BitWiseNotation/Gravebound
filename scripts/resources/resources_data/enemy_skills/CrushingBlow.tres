@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="Skill" format=3 uid="uid://bsrb4hujkes07"]
-
-[ext_resource type="Script" uid="uid://dsct163gj57cc" path="res://scripts/resources/Skill.cs" id="1_wvo6x"]
-
-[resource]
-script = ExtResource("1_wvo6x")
-SkillName = "Crushing Blow"
-Damage = 25
-metadata/_custom_type_script = "uid://dsct163gj57cc"

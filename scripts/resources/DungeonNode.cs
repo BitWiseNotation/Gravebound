@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-public enum NodeType
+public enum RoomType
 {
 	Fight,
 	Event,
@@ -17,13 +17,13 @@ public enum PuzzleType
 }
 
 [GlobalClass]
-public partial class DungeonNode : Resource
+public partial class Room : Resource
 {
 	[Export]
 	public string NodeName = "";
 
 	[Export]
-	public NodeType Type;
+	public RoomType Type;
 
 	[Export]
 	public EnemyData EncounterEnemy; // used if Type == Fight or Boss
@@ -45,10 +45,4 @@ public partial class DungeonNode : Resource
 
 	[Export]
 	public string RiddleAnswer = ""; // used if Puzzle == Riddle
-
-	[Export]
-	public Godot.Collections.Array<DungeonNode> ConnectedNodes = new Godot.Collections.Array<DungeonNode>();
-
-	[Export]
-	public bool IsCompleted = false;
 }

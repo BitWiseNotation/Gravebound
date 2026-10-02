@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://cl3x4ilo4msau"]
+
+[ext_resource type="Script" uid="uid://cpbpniu2dewo0" path="res://scripts/nodes/combat/NHealthbar.cs" id="1_ejutc"]
+
+[node name="Healthbar" type="Control" unique_id=299704446 node_paths=PackedStringArray("bar")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ejutc")
+bar = NodePath("ProgressBar")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1017373564]
+layout_mode = 0
+offset_left = -79.0
+offset_right = 83.0
+offset_bottom = 27.0
+max_value = 1.0
+value = 1.0
+show_percentage = false
