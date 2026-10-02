@@ -9,6 +9,9 @@ public partial class NCharacterSpawner : Control {
     Control EnemySpawn;
 
     [Export]
+    NSkillDragPreview dragPreview;
+
+    [Export]
     PackedScene CharacterScene;
 
     [Export]
@@ -36,7 +39,7 @@ public partial class NCharacterSpawner : Control {
     private NCharacter SpawnCharacterNode(Character character, Vector2 position, NCharacterVisuals visuals)
     {
         var characterNode = CharacterScene.Instantiate<NCharacter>();
-        characterNode.Init(character);
+        characterNode.Init(character, dragPreview);
         characterNode.Position = position;
         AddChild(characterNode);
 

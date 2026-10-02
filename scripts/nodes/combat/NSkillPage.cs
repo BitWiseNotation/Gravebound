@@ -11,6 +11,8 @@ public partial class NSkillPage : Control {
     Control grid;
     [Export]
     int maxVisibleSkills;
+    [Export]
+    NSkillDragPreview preview;
 
     public override void _EnterTree() {
         CombatSystem.Instance.OnStartCombat += UpdateSkillPage;
@@ -18,6 +20,7 @@ public partial class NSkillPage : Control {
             var nSkill = skillScene.Instantiate<NSkill>();
             skillList.Add(nSkill);
             grid.AddChild(nSkill);
+            nSkill.Init(preview);
 
             nSkill.Visible = false;
         }
@@ -37,5 +40,4 @@ public partial class NSkillPage : Control {
             }
         }
     }
-
 }

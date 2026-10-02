@@ -47,16 +47,25 @@ public partial class SkillData : Resource {
 
     public Skill CreateSkill(ISkillSource source)
     {
-        return new Skill(this);
+        return new Skill(this, source);
     }
 }
 
 public class Skill {
     public readonly SkillData data;
+    public readonly ISkillSource source;
 
-    public Skill(SkillData data)
+    public Skill(SkillData data, ISkillSource source)
     {
         this.data = data;
+        this.source = source;
+    }
+
+    public int slot = 0;
+
+    public void SetSlot(int slot)
+    {
+        this.slot = slot;
     }
 
     public int cooldown { get; private set; } = 0;

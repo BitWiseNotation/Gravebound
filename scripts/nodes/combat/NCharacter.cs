@@ -11,9 +11,9 @@ public partial class NCharacter : Control {
     NZoneManager zoneManager;
     private Character character;
 
-    public void Init(Character character) {
+    public void Init(Character character, NSkillDragPreview preview) {
 		this.character = character;
 		healthbar.SetCharacter(character);
-		zoneManager.SetCharacter(character);
+		zoneManager.Init(character, preview);
 	}
 }

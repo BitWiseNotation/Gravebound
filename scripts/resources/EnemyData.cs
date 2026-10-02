@@ -22,16 +22,7 @@ public partial class EnemyData : Resource
 	public Character CreateCharacter()
 	{
 		Character character = new Character();
-		character.Health = Health;
-		character.Speed = Speed;
-
-		if (Zones != null)
-		{
-			foreach (ZoneData zone in Zones)
-			{
-				character.AvailableZones.Add(zone);
-			}
-		}
+		character.Init(this);
 
 		return character;
 	}

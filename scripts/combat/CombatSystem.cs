@@ -1,7 +1,6 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
 
 public class CombatSystem {
@@ -105,7 +104,7 @@ public class CombatSystem {
 				defender.ConsecutiveClashLosses++;
 				if (defender.ConsecutiveClashLosses >=3)
 				{
-					defender.EquippedWeapon = null; // weapon shatters
+					//defender.EquippedWeapon = null; // weapon shatters
 					defender.ConsecutiveClashLosses = 0;
 					return "Clash lost — weapon SHATTERED! Took " + skill.Damage + " damage!";
 				}
@@ -117,7 +116,7 @@ public class CombatSystem {
 			{
 				//Defender wins the clash - no damage, reset their loss streak
 				defender.ConsecutiveClashLosses = 0;
-				attacker.StunnedTurns = 1;
+				//attacker.StunnedTurns = 1;
 				return "Parried ! No damage taken.";
 
 			}
@@ -142,14 +141,31 @@ public class CombatSystem {
     internal void StartCombat(EnemyData[] enemyData) {
 		//Create Player
 		player = new Character();
-		player.IsPlayer = true;
+		player.SetPlayer();
 
         for (int i = 0; i < enemyData.Length; i++) {
             var enemy = enemyData[i].CreateCharacter();
-			enemy.IsPlayer = false;
             enemies.Add(enemy);
         }
 
 		OnStartCombat?.Invoke();
+    }
+
+    internal bool IsSkillUsed(Skill skill) {
+        foreach (var character in Characters) {
+            if(character.UsesSkill(skill))
+			{
+				return true;
+			}
+        }
+		return false;
+    }
+
+    internal void RemoveSkill(Skill skill)
+    {
+        foreach (var character in Characters)
+        {
+			character.RemoveSkill(skill);
+        }
     }
 }
