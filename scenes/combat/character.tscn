@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://nrvtwkfwqx56" path="res://scenes/combat/zone_manager.tscn" id="1_3fwtd"]
 [ext_resource type="Script" uid="uid://bwd0rkuvrr62r" path="res://scripts/nodes/combat/NCharacter.cs" id="1_qpbbv"]
 [ext_resource type="PackedScene" uid="uid://cl3x4ilo4msau" path="res://scenes/combat/healthbar.tscn" id="2_g0sw3"]
-[ext_resource type="Script" uid="uid://momdyujnlsoh" path="res://scripts/nodes/combat/NZoneManager.cs" id="4_8x1xa"]
 
 [node name="Character" type="Control" unique_id=1649605453 node_paths=PackedStringArray("healthbar", "zoneManager")]
 layout_mode = 3
@@ -17,14 +16,9 @@ layout_mode = 1
 
 [node name="ZoneManager" parent="." unique_id=765235345 instance=ExtResource("1_3fwtd")]
 layout_mode = 1
-anchors_preset = 0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 210.0
 offset_right = 286.0
-grow_horizontal = 1
-grow_vertical = 1
-script = ExtResource("4_8x1xa")
+mouse_filter = 1
 
 [node name="Bounds" type="Control" parent="." unique_id=892895486]
 anchors_preset = 0
@@ -32,3 +26,4 @@ offset_left = -134.0
 offset_top = -494.0
 offset_right = 139.0
 offset_bottom = -1.0
+mouse_filter = 1
