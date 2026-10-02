@@ -10,6 +10,8 @@ public partial class NZoneSkillSlots : Control
     float SpacePerZone = 100;
     Character character;
     NSkillDragPreview preview;
+    [Export]
+    NIntentSpawner intentSpawner;
 
     public void Init(Character character, NSkillDragPreview preview)
     {
@@ -54,6 +56,7 @@ public partial class NZoneSkillSlots : Control
         int pos = CalculatePos(atPosition);
 
         character.TryAddSkill(nSkill.Skill, pos);
+        intentSpawner.Update();
     }
 
     private int CalculatePos(Vector2 atPosition)

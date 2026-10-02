@@ -30,8 +30,6 @@ public partial class NSkillDragPreview : Control
             }
         }
         snap = false;
-                DebugDraw2D.SetText("SnapPos", Position.ToString());
-        DebugDraw2D.SetText("Visible", Visible.ToString());
     }
 
     public override void _Notification(int what)
