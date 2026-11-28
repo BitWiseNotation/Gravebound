@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="DungeonNode" format=3 uid="uid://cjhi0gj5vta5x"]
 
-[ext_resource type="Script" uid="uid://co2df18fevf6v" path="res://scripts/resources/DungeonNode.cs" id="1_vxo8q"]
+[ext_resource type="Script" uid="uid://co2df18fevf6v" path="res://scripts/resources/Room.cs" id="1_vxo8q"]
 
 [resource]
 script = ExtResource("1_vxo8q")

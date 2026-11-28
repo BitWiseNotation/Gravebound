@@ -80,4 +80,23 @@ public class Inventory
     {
         equippedItems.Remove(equip);
     }
+
+    public bool TryGetPerk(PerkType type, out Perk perk)
+    {
+        foreach (var equipped in equippedItems)
+        {
+            if (equipped is Perk p && p.data.Type == type)
+            {
+                perk = p;
+                return true;
+            }
+        }
+        perk = null;
+        return false;
+    }
+
+    public bool HasPerk(PerkType type)
+    {
+        return TryGetPerk(type, out _);
+    }
 }
