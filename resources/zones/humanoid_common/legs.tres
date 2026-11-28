@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Zone" format=3 uid="uid://b3nb41h23pypc"]
 
-[ext_resource type="Script" uid="uid://dk4hygfnxl3s5" path="res://scripts/resources/Zone.cs" id="1_cj21f"]
+[ext_resource type="Script" uid="uid://dk4hygfnxl3s5" path="res://scripts/resources/ZoneData.cs" id="1_cj21f"]
 
 [resource]
 script = ExtResource("1_cj21f")

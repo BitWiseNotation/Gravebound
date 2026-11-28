@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PerkData" format=3 uid="uid://b3qm6egtceofo"]
+
+[ext_resource type="Script" uid="uid://0q2qn8h3u43r" path="res://scripts/resources/PerkData.cs" id="1_fp868"]
+
+[resource]
+script = ExtResource("1_fp868")
+Name = "Hollow Kinship"
+Description = "Everycritical wound you open lets you read its mind a little longer."
+metadata/_custom_type_script = "uid://0q2qn8h3u43r"

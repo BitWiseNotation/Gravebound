@@ -16,6 +16,7 @@ public partial class NSkillPage : Control {
 
     public override void _EnterTree() {
         CombatSystem.Instance.OnStartCombat += UpdateSkillPage;
+        CombatSystem.Instance.OnRoundResolved += RefreshSkills;
         for (int i = 0; i < maxVisibleSkills; i++) {
             var nSkill = skillScene.Instantiate<NSkill>();
             skillList.Add(nSkill);
@@ -38,6 +39,12 @@ public partial class NSkillPage : Control {
             } else {
                 skillList[i].Visible = false;
             }
+        }
+    }
+
+    private void RefreshSkills() {
+        foreach (var nSkill in skillList) {
+            if (nSkill.Visible) nSkill.RefreshUsed();
         }
     }
 }

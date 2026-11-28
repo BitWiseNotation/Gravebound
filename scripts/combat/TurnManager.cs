@@ -1,37 +1,47 @@
-using Godot;
 using System;
 using System.Collections.Generic;
 
-
-public partial class TurnManager : Node
+public class TurnManager
 {
-	List<Character> TurnOrder = new List<Character>();
-	int CurrentTurnIndex = 0;
+	List<Character> turnOrder = new List<Character>();
+	int currentTurnIndex = 0;
+
+	public IReadOnlyList<Character> TurnOrder => turnOrder;
 
 	public void AddCharacter(Character character)
 	{
-		TurnOrder.Add(character);
-	}
-	
-	public void SortBySpeed()
-	{
-		TurnOrder.Sort((a,b)=> b.Speed.CompareTo(a.Speed));
+		turnOrder.Add(character);
 	}
 
-	public void AdvanceTurn()
+	public void Clear()
 	{
-		if (CurrentTurnIndex < TurnOrder.Count - 1)
-		{
-			CurrentTurnIndex++;
-		}
-		else
-		{
-			CurrentTurnIndex = 0;
-		}
+		turnOrder.Clear();
+		currentTurnIndex = 0;
+	}
+
+	public void SortBySpeed()
+	{
+		turnOrder.Sort((a, b) => b.Speed.CompareTo(a.Speed));
+		currentTurnIndex = 0;
 	}
 
 	public Character GetCurrentCharacter()
 	{
-		return TurnOrder[CurrentTurnIndex];
+		if (turnOrder.Count == 0) return null;
+		return turnOrder[currentTurnIndex];
+	}
+
+	public void AdvanceTurn()
+	{
+		if (turnOrder.Count == 0) return;
+
+		for (int i = 0; i < turnOrder.Count; i++)
+		{
+			currentTurnIndex = (currentTurnIndex + 1) % turnOrder.Count;
+			if (!turnOrder[currentTurnIndex].IsDead)
+			{
+				return;
+			}
+		}
 	}
 }

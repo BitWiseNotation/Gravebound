@@ -17,6 +17,6 @@ public partial class NHealthbar : Control {
     }
 
     private void Update() {
-        bar.Value = character.Health / character.MaxHealth;
+        bar.Value = Mathf.Clamp((float)character.Health / character.MaxHealth, 0f, 1f);
     }
 }

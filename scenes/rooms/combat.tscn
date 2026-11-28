@@ -2,13 +2,16 @@
 
 [ext_resource type="Script" uid="uid://ifao48jm4xtt" path="res://scripts/nodes/combat/NLoadCombat.cs" id="1_d6jr4"]
 [ext_resource type="Script" uid="uid://bmx0o8v1jkkgu" path="res://scripts/nodes/combat/NSkillPage.cs" id="1_jgbru"]
-[ext_resource type="Resource" uid="uid://n67hxcfpxs2r" path="res://resources/enemies/grave_wretch.tres" id="2_5x3am"]
+[ext_resource type="Resource" uid="uid://c8ytdlrkc4owg" path="res://resources/enemies/crypt_rat/crypt_rat.tres" id="2_2226p"]
 [ext_resource type="Script" uid="uid://dubdd7d6dsjiy" path="res://scripts/nodes/combat/NCharacterSpawner.cs" id="2_v6k0e"]
 [ext_resource type="PackedScene" uid="uid://c7f5tpjoatn8d" path="res://scenes/combat/character.tscn" id="3_36s24"]
 [ext_resource type="Script" uid="uid://dgjtkdv8ge7vu" path="res://scripts/nodes/combat/NSkillDragPreview.cs" id="3_rljxx"]
 [ext_resource type="Texture2D" uid="uid://bqu8eaugp55q2" path="res://icon.svg" id="4_1cgln"]
 [ext_resource type="PackedScene" uid="uid://dddhr0d8ip4l8" path="res://scenes/character_visuals/player.tscn" id="4_d6jr4"]
 [ext_resource type="PackedScene" uid="uid://hwouhdqum8vp" path="res://scenes/combat/skill.tscn" id="5_rljxx"]
+[ext_resource type="Script" uid="uid://4bxxackifiqc" path="res://scripts/nodes/combat/NDefensePicker.cs" id="10_2226p"]
+[ext_resource type="Script" uid="uid://cmrj4m1c013if" path="res://scripts/nodes/combat/NTurnEnd.cs" id="10_cf83o"]
+[ext_resource type="Script" uid="uid://b7ce3toep5e65" path="res://scripts/nodes/combat/NIntentLabel.cs" id="12_7doof"]
 
 [node name="Combat" type="Control" unique_id=155798872]
 layout_mode = 3
@@ -26,7 +29,7 @@ offset_right = 210.0
 offset_bottom = 128.0
 text = "Load Combat"
 script = ExtResource("1_d6jr4")
-EnemyData = Array[Object]([ExtResource("2_5x3am")])
+EnemyData = Array[Object]([ExtResource("2_2226p")])
 
 [node name="PlayerPosition" type="Control" parent="." unique_id=53218981]
 anchors_preset = 0
@@ -120,3 +123,21 @@ offset_bottom = -199.0
 grow_horizontal = 2
 grow_vertical = 0
 text = "Confirm"
+script = ExtResource("10_cf83o")
+
+[node name="DefensePicker" type="VBoxContainer" parent="." unique_id=340196106]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("10_2226p")
+
+[node name="IntentLabel" type="Label" parent="." unique_id=2122879951]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.076000005
+anchor_bottom = 0.057000004
+offset_left = 843.0
+offset_top = 92.0
+offset_right = 885.07996
+offset_bottom = 64.439995
+script = ExtResource("12_7doof")

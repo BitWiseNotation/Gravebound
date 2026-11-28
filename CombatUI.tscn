@@ -1,0 +1,121 @@
+[gd_scene format=3 uid="uid://cf2y67whol503"]
+
+[ext_resource type="Script" path="res://CombatUI.cs" id="1_h3ybn"]
+
+[node name="Control" type="Control" unique_id=155798872]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_h3ybn")
+
+[node name="Label" type="Label" parent="." unique_id=445146944]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 160.0
+offset_bottom = 43.0
+text = "Player Health: 100"
+
+[node name="Label2" type="Label" parent="." unique_id=1591203291]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 60.0
+offset_right = 155.0
+offset_bottom = 83.0
+text = "Enemy Health: 80"
+
+[node name="LegsButton" type="Button" parent="." unique_id=1640339774]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 226.0
+offset_right = 84.0
+offset_bottom = 257.0
+text = "Legs"
+
+[node name="TorsoButton" type="Button" parent="." unique_id=1219622631]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 138.0
+offset_right = 78.0
+offset_bottom = 169.0
+text = "Torso"
+
+[node name="ArmsButton" type="Button" parent="." unique_id=105107726]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 181.0
+offset_right = 75.0
+offset_bottom = 212.0
+text = "Arms"
+
+[node name="HeadButton" type="Button" parent="." unique_id=1505172454]
+layout_mode = 0
+offset_left = 33.0
+offset_top = 280.0
+offset_right = 82.0
+offset_bottom = 311.0
+text = "Head"
+
+[node name="AttackButton2" type="Button" parent="." unique_id=1795273415]
+layout_mode = 0
+offset_left = 235.0
+offset_top = 282.0
+offset_right = 293.0
+offset_bottom = 313.0
+text = "Attack"
+
+[node name="ParryButton" type="Button" parent="." unique_id=450516432]
+layout_mode = 0
+offset_left = 232.0
+offset_top = 237.0
+offset_right = 282.0
+offset_bottom = 268.0
+text = "Parry"
+
+[node name="DefendButton" type="Button" parent="." unique_id=1149508578]
+layout_mode = 0
+offset_left = 224.0
+offset_top = 192.0
+offset_right = 289.0
+offset_bottom = 223.0
+text = "Defend"
+
+[node name="DodgeButton" type="Button" parent="." unique_id=1389429366]
+layout_mode = 0
+offset_left = 223.0
+offset_top = 151.0
+offset_right = 281.0
+offset_bottom = 182.0
+text = "Dodge"
+
+[node name="ConfirmButton" type="Button" parent="." unique_id=1416787973]
+layout_mode = 0
+offset_left = 414.0
+offset_top = 360.0
+offset_right = 576.0
+offset_bottom = 440.0
+text = "Confirm"
+
+[node name="SelectionLabel" type="Label" parent="." unique_id=2006479332]
+layout_mode = 0
+offset_left = 305.0
+offset_top = 20.0
+offset_right = 345.0
+offset_bottom = 43.0
+
+[node name="TurnLabel" type="Label" parent="." unique_id=1174233801]
+layout_mode = 0
+offset_left = 554.0
+offset_top = 7.0
+offset_right = 594.0
+offset_bottom = 30.0
+
+[node name="ResultLabel" type="Label" parent="." unique_id=364179735]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 374.0
+offset_right = 294.0
+offset_bottom = 397.0

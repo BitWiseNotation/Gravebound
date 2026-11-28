@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="DungeonNode" format=3 uid="uid://7ebsu5jxab00"]
 
-[ext_resource type="Script" uid="uid://co2df18fevf6v" path="res://scripts/resources/DungeonNode.cs" id="1_ws6si"]
+[ext_resource type="Script" uid="uid://co2df18fevf6v" path="res://scripts/resources/Room.cs" id="1_ws6si"]
 [ext_resource type="Resource" uid="uid://n67hxcfpxs2r" path="res://resources/enemies/grave_wretch.tres" id="2_obbes"]
 
 [resource]

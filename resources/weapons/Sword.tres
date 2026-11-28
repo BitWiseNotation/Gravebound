@@ -7,12 +7,15 @@
 [sub_resource type="Resource" id="Resource_rljxx"]
 script = ExtResource("2_5bhj1")
 SkillName = "UpSlash"
+Damage = 15
+ClashPower = 10
 Icon = ExtResource("2_luqfe")
 metadata/_custom_type_script = "uid://bwjx86kvttsx"
 
 [sub_resource type="Resource" id="Resource_luqfe"]
 script = ExtResource("2_5bhj1")
 SkillName = "DownSlash"
+Damage = 15
 Icon = ExtResource("2_luqfe")
 metadata/_custom_type_script = "uid://bwjx86kvttsx"
 

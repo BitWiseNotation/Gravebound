@@ -1,6 +1,9 @@
 using Godot;
-using System;
 
-public partial class NTurnEnd : Node
+public partial class NTurnEnd : Button
 {
+	public override void _Pressed()
+	{
+		CombatSystem.Instance.ConfirmTurn();
+	}
 }
