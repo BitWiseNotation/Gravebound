@@ -2,12 +2,16 @@
 
 [ext_resource type="Script" uid="uid://blrg8ddql26y2" path="res://scripts/resources/EnemyData.cs" id="1_cervf"]
 [ext_resource type="Resource" uid="uid://dmyjvuejefes1" path="res://resources/enemy_skills/PoisonTouch.tres" id="1_expsi"]
+[ext_resource type="Resource" uid="uid://caodkxw57ycdn" path="res://resources/zones/humanoid_common/head.tres" id="2_3mnoq"]
+[ext_resource type="Resource" uid="uid://cnbmmp77l0e1j" path="res://resources/zones/humanoid_common/arms.tres" id="3_16ios"]
+[ext_resource type="Resource" uid="uid://d0dxu5h7ajs3h" path="res://resources/zones/humanoid_common/torso.tres" id="4_7ueig"]
+[ext_resource type="Resource" uid="uid://b3nb41h23pypc" path="res://resources/zones/humanoid_common/legs.tres" id="5_dciuf"]
 
 [resource]
 script = ExtResource("1_cervf")
 EnemyName = "Bone Cultist"
 Health = 50
-BaseDamage = 12
 Speed = 7
+Zones = Array[Object]([ExtResource("2_3mnoq"), ExtResource("3_16ios"), ExtResource("4_7ueig"), ExtResource("5_dciuf")])
 AvailableSkills = Array[Object]([ExtResource("1_expsi")])
 metadata/_custom_type_script = "uid://blrg8ddql26y2"

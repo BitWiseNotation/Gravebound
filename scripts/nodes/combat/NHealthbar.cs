@@ -16,6 +16,12 @@ public partial class NHealthbar : Control {
         Update();
     }
 
+    public override void _ExitTree() {
+        if (character != null) {
+            character.OnDamageTaken -= Update;
+        }
+    }
+
     private void Update() {
         bar.Value = Mathf.Clamp((float)character.Health / character.MaxHealth, 0f, 1f);
     }

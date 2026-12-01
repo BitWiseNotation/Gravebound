@@ -1,9 +1,12 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://ch582baaecb6p"]
 
 [ext_resource type="Script" uid="uid://bwjx86kvttsx" path="res://scripts/resources/SkillData.cs" id="1_6ppsw"]
+[ext_resource type="Resource" uid="uid://byhos6wsg57o8" path="res://resources/status_effects/Bleed.tres" id="1_mnxca"]
 
 [resource]
 script = ExtResource("1_6ppsw")
 SkillName = "Bite"
 Damage = 8
-metadata/_custom_type_script = "uid://dsct163gj57cc"
+AppliedEffect = ExtResource("1_mnxca")
+AppliedEffectProcChance = 0.5
+ClashPower = 4

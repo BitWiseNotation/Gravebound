@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://ifao48jm4xtt" path="res://scripts/nodes/combat/NLoadCombat.cs" id="1_d6jr4"]
 [ext_resource type="Script" uid="uid://bmx0o8v1jkkgu" path="res://scripts/nodes/combat/NSkillPage.cs" id="1_jgbru"]
-[ext_resource type="Resource" uid="uid://c8ytdlrkc4owg" path="res://resources/enemies/crypt_rat/crypt_rat.tres" id="2_2226p"]
 [ext_resource type="Script" uid="uid://dubdd7d6dsjiy" path="res://scripts/nodes/combat/NCharacterSpawner.cs" id="2_v6k0e"]
 [ext_resource type="PackedScene" uid="uid://c7f5tpjoatn8d" path="res://scenes/combat/character.tscn" id="3_36s24"]
 [ext_resource type="Script" uid="uid://dgjtkdv8ge7vu" path="res://scripts/nodes/combat/NSkillDragPreview.cs" id="3_rljxx"]
@@ -12,6 +11,12 @@
 [ext_resource type="Script" uid="uid://4bxxackifiqc" path="res://scripts/nodes/combat/NDefensePicker.cs" id="10_2226p"]
 [ext_resource type="Script" uid="uid://cmrj4m1c013if" path="res://scripts/nodes/combat/NTurnEnd.cs" id="10_cf83o"]
 [ext_resource type="Script" uid="uid://b7ce3toep5e65" path="res://scripts/nodes/combat/NIntentLabel.cs" id="12_7doof"]
+[ext_resource type="Resource" uid="uid://b1ih805y1jrpc" path="res://resources/dungeon_node/Room1.tres" id="13_6exdd"]
+[ext_resource type="Script" uid="uid://ddpylgnwki4js" path="res://scripts/nodes/combat/NStatusLabel.cs" id="13_7doof"]
+[ext_resource type="Resource" uid="uid://xkgqkntgwua6" path="res://resources/dungeon_node/Room2.tres" id="14_etlwi"]
+[ext_resource type="Resource" uid="uid://d04irnhfu46mk" path="res://resources/dungeon_node/LootRoom.tres" id="14_qxgsf"]
+[ext_resource type="Resource" uid="uid://bx18l6d3h6jy6" path="res://resources/dungeon_node/Room3.tres" id="15_qxgsf"]
+[ext_resource type="Script" uid="uid://7mgocduy82uu" path="res://scripts/nodes/combat/NInfectionBar.cs" id="17_qxgsf"]
 
 [node name="Combat" type="Control" unique_id=155798872]
 layout_mode = 3
@@ -20,16 +25,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="LoadCombat" type="Button" parent="." unique_id=397728721]
-layout_mode = 0
-offset_left = 99.0
-offset_top = 97.0
-offset_right = 210.0
-offset_bottom = 128.0
-text = "Load Combat"
-script = ExtResource("1_d6jr4")
-EnemyData = Array[Object]([ExtResource("2_2226p")])
 
 [node name="PlayerPosition" type="Control" parent="." unique_id=53218981]
 anchors_preset = 0
@@ -141,3 +136,29 @@ offset_top = 92.0
 offset_right = 885.07996
 offset_bottom = 64.439995
 script = ExtResource("12_7doof")
+
+[node name="StatusLabel" type="Label" parent="." unique_id=363912286]
+layout_mode = 0
+offset_left = 1380.0
+offset_top = 101.0
+offset_right = 1854.0
+offset_bottom = 161.0
+script = ExtResource("13_7doof")
+
+[node name="LoadCombat" type="Button" parent="." unique_id=2020814811]
+layout_mode = 0
+offset_left = 552.0
+offset_top = 130.0
+offset_right = 673.0
+offset_bottom = 153.0
+text = "Start Dungeon"
+script = ExtResource("1_d6jr4")
+Rooms = Array[Object]([ExtResource("13_6exdd"), ExtResource("14_qxgsf"), ExtResource("14_etlwi"), ExtResource("15_qxgsf")])
+
+[node name="InfectionBar" type="ProgressBar" parent="." unique_id=1147463771]
+layout_mode = 0
+offset_left = 121.0
+offset_top = 194.0
+offset_right = 314.0
+offset_bottom = 221.0
+script = ExtResource("17_qxgsf")

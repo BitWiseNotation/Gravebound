@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="WeaponFragment" format=3 uid="uid://b6kccvvj4iale"]
+
+[ext_resource type="Script" uid="uid://bbfve0j66v87l" path="res://scripts/resources/WeaponFragment.cs" id="1_ed6mx"]
+
+[resource]
+script = ExtResource("1_ed6mx")
+FragmentName = "Putrescent Sinew"
+FlavorText = "Still warm, It  twiches in your grip"
+metadata/_custom_type_script = "uid://bbfve0j66v87l"

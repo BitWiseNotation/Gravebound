@@ -15,4 +15,5 @@ public class PendingAction
 	public ZoneData TargetZone;
 	public ActionType Type;
 	public SkillData UsedSkill;
+	public int BonusDamage;
 }

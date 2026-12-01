@@ -1,7 +1,12 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://dmyjvuejefes1"]
 
+[ext_resource type="Resource" uid="uid://bsgo3mtbh6527" path="res://resources/status_effects/Poison.tres" id="1_h4fqi"]
 [ext_resource type="Script" uid="uid://bwjx86kvttsx" path="res://scripts/resources/SkillData.cs" id="2_h4fqi"]
 
 [resource]
 script = ExtResource("2_h4fqi")
-metadata/_custom_type_script = "uid://dsct163gj57cc"
+SkillName = "Poison Touch"
+Damage = 6
+AppliedEffect = ExtResource("1_h4fqi")
+AppliedEffectProcChance = 0.7
+ClashPower = 6

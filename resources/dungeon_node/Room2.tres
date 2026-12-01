@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Room" format=3 uid="uid://xkgqkntgwua6"]
+
+[ext_resource type="Script" uid="uid://co2df18fevf6v" path="res://scripts/resources/Room.cs" id="1_a8bom"]
+[ext_resource type="Resource" uid="uid://dk5ber8yb5fg0" path="res://resources/enemies/bone_cultist.tres" id="1_abwh1"]
+
+[resource]
+script = ExtResource("1_a8bom")
+NodeName = "Bone Cultist"
+EncounterEnemy = ExtResource("1_abwh1")
+metadata/_custom_type_script = "uid://co2df18fevf6v"
