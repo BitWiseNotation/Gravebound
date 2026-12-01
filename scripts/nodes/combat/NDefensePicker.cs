@@ -20,6 +20,11 @@ public partial class NDefensePicker : VBoxContainer
 		CombatSystem.Instance.OnChoiceChanged -= Rebuild;
 	}
 
+	public override void _Process(double delta)
+	{
+		UpdateLabel();
+	}
+
 	void OnRoundDone()
 	{
 		chosenAction = null;
@@ -51,7 +56,12 @@ public partial class NDefensePicker : VBoxContainer
 			AddMenuButton(menu, "Debuff", PlayerAction.None, false);
 			AddMenuButton(menu, "Perk", PlayerAction.None, false);
 
+			if (combat.ChosenAction == PlayerAction.Skills) AddChannelButton();
 			if (combat.ChosenAction == PlayerAction.Brace) BuildDefenseButtons();
+		}
+		else if (combat.Phase == TurnPhase.PlayerAttacks)
+		{
+			AddChannelButton();
 		}
 		else if (combat.Phase == TurnPhase.PlayerDefends)
 		{
@@ -59,6 +69,20 @@ public partial class NDefensePicker : VBoxContainer
 		}
 
 		UpdateLabel();
+	}
+
+	void AddChannelButton()
+	{
+		CombatSystem combat = CombatSystem.Instance;
+		if (!combat.CanChannel) return;
+
+		Button b = new Button();
+		b.Text = "Channel Fragment (+" + Inventory.Instance.GetChannelBonus() + " damage, +" + Inventory.Instance.GetChannelCost() + " infection)";
+		if (combat.ChannelIsFatal) b.Text += " - FATAL";
+		b.ToggleMode = true;
+		b.ButtonPressed = combat.ChannelFragments;
+		b.Pressed += () => CombatSystem.Instance.ToggleChannel();
+		AddChild(b);
 	}
 
 	void AddMenuButton(Control parent, string text, PlayerAction action, bool enabled)
@@ -124,6 +148,20 @@ public partial class NDefensePicker : VBoxContainer
 			string a = chosenAction != null ? chosenAction.ToString() : "?";
 			string z = chosenZone != null ? chosenZone.ZoneName : "?";
 			text += "\nDefense: " + a + " on " + z;
+		}
+
+		if (combat.Player != null)
+		{
+			text += "\nStamina: " + combat.Player.Stamina + "/" + combat.Player.MaxStamina
+				+ " (planned: " + combat.PlannedStaminaCost + ")";
+			text += "\nInfection: " + combat.Player.Corruption + "/" + combat.Player.MaxCorruption;
+
+			if (combat.ChannelFragments)
+			{
+				text += "\nChanneling: +" + Inventory.Instance.GetChannelBonus() + " damage, +"
+					+ Inventory.Instance.GetChannelCost() + " infection when you confirm";
+				if (combat.ChannelIsFatal) text += "\nWARNING: this will consume you";
+			}
 		}
 
 		label.Text = text;

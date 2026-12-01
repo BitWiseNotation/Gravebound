@@ -2,12 +2,16 @@
 
 [ext_resource type="Resource" uid="uid://bsrb4hujkes07" path="res://resources/enemy_skills/CrushingBlow.tres" id="1_7jqrp"]
 [ext_resource type="Script" uid="uid://blrg8ddql26y2" path="res://scripts/resources/EnemyData.cs" id="1_bbogb"]
+[ext_resource type="Resource" uid="uid://caodkxw57ycdn" path="res://resources/zones/humanoid_common/head.tres" id="2_cy86n"]
+[ext_resource type="Resource" uid="uid://cnbmmp77l0e1j" path="res://resources/zones/humanoid_common/arms.tres" id="3_ygoej"]
+[ext_resource type="Resource" uid="uid://d0dxu5h7ajs3h" path="res://resources/zones/humanoid_common/torso.tres" id="4_n0sms"]
+[ext_resource type="Resource" uid="uid://b3nb41h23pypc" path="res://resources/zones/humanoid_common/legs.tres" id="5_s1j8q"]
 
 [resource]
 script = ExtResource("1_bbogb")
 EnemyName = "Grave Wretch"
 Health = 120
 Speed = 7
-Zones = null
+Zones = Array[Object]([ExtResource("2_cy86n"), ExtResource("3_ygoej"), ExtResource("4_n0sms"), ExtResource("5_s1j8q")])
 AvailableSkills = Array[Object]([ExtResource("1_7jqrp")])
 metadata/_custom_type_script = "uid://blrg8ddql26y2"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Room" format=3 uid="uid://bx18l6d3h6jy6"]
+
+[ext_resource type="Resource" uid="uid://n67hxcfpxs2r" path="res://resources/enemies/grave_wretch.tres" id="1_22s56"]
+[ext_resource type="Script" uid="uid://co2df18fevf6v" path="res://scripts/resources/Room.cs" id="1_ybf6d"]
+
+[resource]
+script = ExtResource("1_ybf6d")
+NodeName = "Grave Wretch"
+EncounterEnemy = ExtResource("1_22s56")
+metadata/_custom_type_script = "uid://co2df18fevf6v"

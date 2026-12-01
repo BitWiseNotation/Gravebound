@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 namespace Putrescence.Core.Nodes.Combat;
 public partial class NCharacterSpawner : Control {
@@ -19,19 +20,31 @@ public partial class NCharacterSpawner : Control {
     [Export]
     PackedScene EnemyVisuals;
 
+    List<NCharacter> spawned = new List<NCharacter>();
 
     public override void _EnterTree() {
         CombatSystem.Instance.OnStartCombat += SpawnCharacters;
     }
 
+    public override void _ExitTree() {
+        CombatSystem.Instance.OnStartCombat -= SpawnCharacters;
+    }
+
     private void SpawnCharacters() {
+        foreach (NCharacter old in spawned) {
+            if (IsInstanceValid(old)) {
+                old.QueueFree();
+            }
+        }
+        spawned.Clear();
+
         var combat = CombatSystem.Instance;
-        var player = SpawnCharacterNode(combat.Player, PlayerSpawn.Position, PlayerVisuals.Instantiate<NCharacterVisuals>());
+        spawned.Add(SpawnCharacterNode(combat.Player, PlayerSpawn.Position, PlayerVisuals.Instantiate<NCharacterVisuals>()));
 
         var enemies = combat.Enemies;
 
         for (int i = 0; i < enemies.Count; i++) {
-            var enemy = SpawnCharacterNode(enemies[i], EnemySpawn.Position, EnemyVisuals.Instantiate<NCharacterVisuals>());
+            spawned.Add(SpawnCharacterNode(enemies[i], EnemySpawn.Position, EnemyVisuals.Instantiate<NCharacterVisuals>()));
         }
     }
 

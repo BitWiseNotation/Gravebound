@@ -4,4 +4,6 @@
 
 [resource]
 script = ExtResource("1_3h11x")
-metadata/_custom_type_script = "uid://dsct163gj57cc"
+SkillName = "Crushing Blow"
+Damage = 18
+ClashPower = 14

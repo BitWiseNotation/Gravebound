@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Room" format=3 uid="uid://d04irnhfu46mk"]
+
+[ext_resource type="Resource" uid="uid://b6kccvvj4iale" path="res://resources/fragments/SwordSinew.tres" id="1_8aiun"]
+[ext_resource type="Script" uid="uid://co2df18fevf6v" path="res://scripts/resources/Room.cs" id="1_t507i"]
+
+[resource]
+script = ExtResource("1_t507i")
+NodeName = "Hidden Cache"
+Type = 2
+LootReward = ExtResource("1_8aiun")
+metadata/_custom_type_script = "uid://co2df18fevf6v"
