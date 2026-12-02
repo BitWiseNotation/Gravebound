@@ -9,6 +9,12 @@ public partial class NLoadCombat : Button
 
 	int index = 0;
 	bool inRun = false;
+	bool playerReady = false;
+	Room currentRiddle;
+	EnemyData currentEnemy;
+	List<EnemyData> defeated = new List<EnemyData>();
+	NRuneRiddlePanel riddlePanel;
+	NReincarnationOverlay overlay;
 
 	public override void _EnterTree()
 	{
@@ -23,6 +29,13 @@ public partial class NLoadCombat : Button
 	public override void _Ready()
 	{
 		Text = "Start Dungeon";
+
+		riddlePanel = new NRuneRiddlePanel();
+		AddChild(riddlePanel);
+		riddlePanel.Finished += OnRiddleFinished;
+
+		overlay = new NReincarnationOverlay();
+		AddChild(overlay);
 	}
 
 	public override void _Pressed()
@@ -37,6 +50,9 @@ public partial class NLoadCombat : Button
 		{
 			index = 0;
 			inRun = true;
+			playerReady = false;
+			currentEnemy = null;
+			defeated.Clear();
 			Inventory.Instance.ClearFragments();
 			EnterRoom(false);
 		}
@@ -65,7 +81,25 @@ public partial class NLoadCombat : Button
 				Disabled = true;
 				Text = room.NodeName + " (" + (index + 1) + "/" + Rooms.Length + ")";
 				GD.Print("Entering " + room.NodeName + ".");
+				currentEnemy = room.EncounterEnemy;
+				playerReady = true;
 				CombatSystem.Instance.StartCombat(new EnemyData[] { room.EncounterEnemy }, keepPlayer);
+				return;
+			}
+
+			bool riddleRoom = room.Type == RoomType.Puzzle
+				&& room.Puzzle == PuzzleType.Riddle
+				&& !string.IsNullOrWhiteSpace(room.RiddleAnswer)
+				&& !string.IsNullOrWhiteSpace(room.RiddleText);
+
+			if (riddleRoom)
+			{
+				Disabled = true;
+				Text = room.NodeName + " (" + (index + 1) + "/" + Rooms.Length + ")";
+				GD.Print("Entering " + room.NodeName + ".");
+				currentRiddle = room;
+				currentEnemy = null;
+				riddlePanel.Open(room);
 				return;
 			}
 
@@ -77,7 +111,7 @@ public partial class NLoadCombat : Button
 				return;
 			}
 
-			GD.Print("Room '" + room.NodeName + "' (" + room.Type + ") is not playable yet. Skipping.");
+			GD.Print("Room '" + room.NodeName + "' (" + room.Type + ", puzzle " + room.Puzzle + ", text " + (string.IsNullOrWhiteSpace(room.RiddleText) ? "EMPTY" : "ok") + ", answer " + (string.IsNullOrWhiteSpace(room.RiddleAnswer) ? "EMPTY" : "ok") + ") is not playable yet. Skipping.");
 			index++;
 		}
 
@@ -103,6 +137,21 @@ public partial class NLoadCombat : Button
 		return "Found " + fragment.FragmentName;
 	}
 
+	string RiddleReward(Room room)
+	{
+		if (room.LootReward == null)
+		{
+			return "Riddle solved";
+		}
+
+		WeaponFragment fragment = room.LootReward;
+		Inventory.Instance.AddFragment(fragment);
+
+		GD.Print("The stone yields a reward: " + fragment.FragmentName + ". " + fragment.FlavorText);
+		GD.Print("Channel it on an attack turn: +" + fragment.BonusDamage + " damage, +" + fragment.CorruptionCost + " infection.");
+		return "Solved: found " + fragment.FragmentName;
+	}
+
 	void ShowNextRoomText(string prefix = "")
 	{
 		if (index >= Rooms.Length)
@@ -116,6 +165,46 @@ public partial class NLoadCombat : Button
 		Text = prefix == "" ? label : prefix + " - " + label;
 	}
 
+	void OnRiddleFinished(bool solved)
+	{
+		if (solved)
+		{
+			Disabled = false;
+			string prefix = RiddleReward(currentRiddle);
+			index++;
+			ShowNextRoomText(prefix);
+			return;
+		}
+
+		Reincarnate();
+	}
+
+	void Reincarnate()
+	{
+		if (defeated.Count == 0)
+		{
+			Disabled = false;
+			GD.Print("The runes fall silent. Nothing answers.");
+			index++;
+			ShowNextRoomText("The runes fall silent");
+			return;
+		}
+
+		EnemyData risen = defeated[GD.RandRange(0, defeated.Count - 1)];
+
+		Disabled = true;
+		Text = "Risen: " + risen.EnemyName;
+
+		string line = "Thou hast named falsely, and the runes curdle upon the stone.\n\nThat which thou hast slain rises once more...\n\n" + risen.EnemyName;
+
+		overlay.Play(line, () =>
+		{
+			currentEnemy = risen;
+			playerReady = true;
+			CombatSystem.Instance.StartCombat(new EnemyData[] { risen }, true);
+		});
+	}
+
 	void OnCombatEnded(bool victory)
 	{
 		Disabled = false;
@@ -126,6 +215,12 @@ public partial class NLoadCombat : Button
 			Text = "You died. Restart?";
 			return;
 		}
+
+		if (currentEnemy != null && !defeated.Contains(currentEnemy))
+		{
+			defeated.Add(currentEnemy);
+		}
+		currentEnemy = null;
 
 		index++;
 		ShowNextRoomText();

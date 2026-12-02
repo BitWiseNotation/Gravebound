@@ -14,9 +14,18 @@
 [ext_resource type="Resource" uid="uid://b1ih805y1jrpc" path="res://resources/dungeon_node/Room1.tres" id="13_6exdd"]
 [ext_resource type="Script" uid="uid://ddpylgnwki4js" path="res://scripts/nodes/combat/NStatusLabel.cs" id="13_7doof"]
 [ext_resource type="Resource" uid="uid://xkgqkntgwua6" path="res://resources/dungeon_node/Room2.tres" id="14_etlwi"]
+[ext_resource type="Resource" uid="uid://blycjtyef5iny" path="res://resources/dungeon_node/RiddleRoom.tres" id="14_omcdw"]
 [ext_resource type="Resource" uid="uid://d04irnhfu46mk" path="res://resources/dungeon_node/LootRoom.tres" id="14_qxgsf"]
 [ext_resource type="Resource" uid="uid://bx18l6d3h6jy6" path="res://resources/dungeon_node/Room3.tres" id="15_qxgsf"]
 [ext_resource type="Script" uid="uid://7mgocduy82uu" path="res://scripts/nodes/combat/NInfectionBar.cs" id="17_qxgsf"]
+[ext_resource type="Script" uid="uid://oqp1qgeckbpf" path="res://scripts/nodes/combat/NInfectionVignette.cs" id="18_qnykd"]
+[ext_resource type="Shader" uid="uid://crf3ebgsne558" path="res://resources/shaders/infection_vignette.gdshader" id="18_tk3sj"]
+[ext_resource type="Script" uid="uid://b0hldu6yrtgms" path="res://scripts/nodes/combat/NInfectionVeins.cs" id="20_eujy4"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tk3sj"]
+shader = ExtResource("18_tk3sj")
+shader_parameter/intensity = 0.4810000228475
+shader_parameter/darkness = 0.6
 
 [node name="Combat" type="Control" unique_id=155798872]
 layout_mode = 3
@@ -25,6 +34,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="InfectionVeins" type="Control" parent="." unique_id=434996470]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("20_eujy4")
 
 [node name="PlayerPosition" type="Control" parent="." unique_id=53218981]
 anchors_preset = 0
@@ -153,7 +168,7 @@ offset_right = 673.0
 offset_bottom = 153.0
 text = "Start Dungeon"
 script = ExtResource("1_d6jr4")
-Rooms = Array[Object]([ExtResource("13_6exdd"), ExtResource("14_qxgsf"), ExtResource("14_etlwi"), ExtResource("15_qxgsf")])
+Rooms = Array[Object]([ExtResource("13_6exdd"), ExtResource("14_omcdw"), ExtResource("14_qxgsf"), ExtResource("14_etlwi"), ExtResource("15_qxgsf")])
 
 [node name="InfectionBar" type="ProgressBar" parent="." unique_id=1147463771]
 layout_mode = 0
@@ -162,3 +177,12 @@ offset_top = 194.0
 offset_right = 314.0
 offset_bottom = 221.0
 script = ExtResource("17_qxgsf")
+
+[node name="InfectionLayer" type="CanvasLayer" parent="." unique_id=440118165]
+layer = 10
+
+[node name="InfectionVignette" type="ColorRect" parent="InfectionLayer" unique_id=1490077072]
+material = SubResource("ShaderMaterial_tk3sj")
+offset_right = 1920.0
+offset_bottom = 1072.0
+script = ExtResource("18_qnykd")
